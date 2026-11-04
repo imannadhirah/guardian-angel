@@ -1,12 +1,15 @@
 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Guardian Angel • Secret Letters & Missions</title>
-  
-  <!-- Tailwind CSS -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guardian Angel | Admin Dashboard</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -18,1615 +21,681 @@
               cream: '#ffe2af',
               coral: '#f96e5b',
               darkteal: '#133e46',
-              deepbg: '#0e2b31',
               lightvanilla: '#fff9ed'
             }
           },
           fontFamily: {
-            serif: ['Playfair Display', 'Georgia', 'serif'],
-            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            serif: ['Georgia', 'serif']
           }
         }
       }
-    }
+    };
   </script>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Confetti -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(135% 120% at 50% 0%, #fff9ed 0%, #ffe2af 35%, #79c9c5 75%, #3f9aae 100%);
+      font-family: Arial, sans-serif;
+      background: radial-gradient(135% 120% at 50% 0%,
+        #fff9ed 0%, #ffe2af 35%, #79c9c5 75%, #3f9aae 100%);
       min-height: 100vh;
       color: #133e46;
-      -webkit-tap-highlight-color: transparent;
     }
-    .font-serif {
-      font-family: 'Playfair Display', serif;
-    }
-    .custom-shadow {
-      box-shadow: 0 16px 36px -8px rgba(19, 62, 70, 0.16), 0 4px 12px -2px rgba(63, 154, 174, 0.18);
-    }
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-8px) rotate(3deg); }
-    }
-    .animate-float {
-      animation: gentleFloat 5s ease-in-out infinite;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="selection:bg-[#ffe2af] selection:text-[#133e46]">
 
-  <!-- Floating Ambient Elements -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40">
-    <div class="absolute top-10 left-6 text-2xl animate-float">🪽</div>
-    <div class="absolute top-36 right-6 text-3xl animate-float" style="animation-delay: 1.5s;">✨</div>
-    <div class="absolute bottom-32 left-6 text-2xl animate-float" style="animation-delay: 2.3s;">💌</div>
-    <div class="absolute top-2/3 right-8 text-xl animate-float" style="animation-delay: 0.8s;">🕊️</div>
-    <div class="absolute bottom-1/4 left-1/3 text-lg animate-float" style="animation-delay: 3.2s;">🌟</div>
-  </div>
+<body class="p-4 md:p-8">
 
-  <!-- Notification Banner Toast -->
-  <div id="angel-notification-toast" class="fixed top-3 left-4 right-4 max-w-md mx-auto z-50 transform -translate-y-24 transition-all duration-300 hidden">
-    <div class="bg-palette-darkteal text-white p-3.5 rounded-2xl shadow-2xl border border-palette-mint/30 flex items-start gap-3">
-      <div class="w-9 h-9 rounded-xl bg-palette-coral flex items-center justify-center text-lg shrink-0 shadow-md">
-        🎉
-      </div>
-      <div class="flex-1 text-xs">
-        <p class="font-bold text-palette-cream text-xs flex items-center justify-between">
-          <span id="toast-notify-title">Reaction Received!</span>
-          <span class="text-[10px] text-palette-mint font-normal">Just now</span>
+  <div class="max-w-6xl mx-auto">
+
+    <!-- HEADER -->
+    <header class="flex flex-wrap justify-between items-center gap-4 mb-8">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-palette-teal">
+          Guardian Angel Game
         </p>
-        <p id="toast-notify-body" class="text-white/90 mt-0.5 leading-snug">
-          Your mortal loved your letter!
+        <h1 class="font-serif text-3xl font-bold">Admin Dashboard 🪽</h1>
+        <p class="text-sm text-palette-darkteal/70 mt-1">
+          Manage your participants, events and assignments.
         </p>
       </div>
-      <button onclick="hideNotificationToast()" class="text-white/60 hover:text-white p-1">
-        <i data-lucide="x" class="w-4 h-4"></i>
+
+      <button id="logout-btn"
+        onclick="logout()"
+        class="hidden bg-palette-darkteal text-white px-5 py-2.5 rounded-xl text-sm font-bold">
+        Log Out
       </button>
-    </div>
-  </div>
-
-  <div class="relative z-10 max-w-md mx-auto min-h-screen flex flex-col justify-between p-4 pb-8">
-
-    <!-- Header Section -->
-    <header class="text-center pt-2 pb-2">
-      <div class="flex items-center justify-center mb-2">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fff9ed]/90 border border-palette-mint/70 text-palette-darkteal text-[11px] font-bold shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-palette-coral animate-ping"></span>
-          <span>Guardian Angel Game</span>
-        </span>
-      </div>
-
-      <h1 class="text-3xl font-serif font-bold text-palette-darkteal tracking-tight flex items-center justify-center gap-2">
-        Guardian Angel
-      </h1>
-      <p class="text-palette-darkteal/80 text-xs mt-1">Unlock your secret assignment, send letters anonymously & track reactions!</p>
     </header>
 
-    <!-- 3-Way Navigation Tabs -->
-    <div class="bg-palette-lightvanilla/90 backdrop-blur-md p-1.5 rounded-2xl border border-palette-mint/80 shadow-sm flex items-center mb-4 gap-1">
-      <button 
-        id="tab-send-btn" 
-        onclick="switchTab('send')" 
-        class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1 bg-palette-teal text-white shadow-sm"
-      >
-        <i data-lucide="feather" class="w-3.5 h-3.5"></i>
-        <span>Write</span>
-      </button>
+    <!-- LOGIN -->
+    <section id="login-section"
+      class="max-w-md mx-auto bg-palette-lightvanilla rounded-3xl p-7 shadow-xl border border-palette-mint">
 
-      <button 
-        id="tab-inbox-btn" 
-        onclick="switchTab('inbox')" 
-        class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40"
-      >
-        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-        <span>My Box</span>
-      </button>
+      <div class="text-center mb-6">
+        <div class="text-4xl mb-3">🪽</div>
+        <h2 class="font-serif text-2xl font-bold">Welcome, Admin</h2>
+        <p class="text-sm text-gray-500 mt-1">Sign in to manage Guardian Angel.</p>
+      </div>
 
-      <button 
-        id="tab-radar-btn" 
-        onclick="switchTab('radar')" 
-        class="relative flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40"
-      >
-        <i data-lucide="bell" class="w-3.5 h-3.5"></i>
-        <span>Angel Radar</span>
-        <span id="nav-reaction-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-palette-coral text-white rounded-full text-[9px] font-black flex items-center justify-center ring-2 ring-white">
-          !
-        </span>
-      </button>
-    </div>
-
-    <!-- MAIN VIEW CONTAINER -->
-    <main>
-      
-      <!-- ================= VIEW 1: WRITE A LETTER (PIN-PROTECTED) ================= -->
-      <section id="view-send" class="space-y-4">
-        <div class="bg-palette-lightvanilla/95 backdrop-blur-md rounded-3xl p-5 border border-palette-mint/80 custom-shadow relative">
-          
-          <!-- SENDER SELECTOR (ALWAYS VISIBLE) -->
-          <div class="relative mb-4">
-            <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5 flex items-center justify-between">
-              <span>Who are you? *</span>
-              <span class="text-[10px] font-bold text-palette-teal">PIN Protected</span>
-            </label>
-
-            <!-- Trigger -->
-            <div 
-              id="sender-dropdown-trigger" 
-              onclick="toggleSenderDropdown()" 
-              class="w-full bg-white border border-palette-teal/40 hover:border-palette-teal focus:border-palette-teal rounded-2xl py-3 px-4 text-sm text-palette-darkteal flex items-center justify-between cursor-pointer transition select-none shadow-sm"
-            >
-              <div class="flex items-center gap-2.5 overflow-hidden">
-                <span id="sender-selected-icon" class="text-base">🪽</span>
-                <span id="sender-selected-name" class="font-medium text-stone-400">Select your name</span>
-              </div>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-palette-teal shrink-0"></i>
-            </div>
-
-            <!-- Menu -->
-            <div 
-              id="sender-dropdown-menu" 
-              class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-white border border-palette-teal/40 rounded-2xl shadow-xl p-2.5 space-y-2"
-            >
-              <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-palette-teal absolute left-3 top-2.5"></i>
-                <input 
-                  type="text" 
-                  id="sender-search-input" 
-                  oninput="filterSenderOptions(this.value)" 
-                  placeholder="Search your name..." 
-                  class="w-full bg-[#fff9ed] border border-palette-teal/30 focus:border-palette-teal rounded-xl py-2 pl-9 pr-3 text-xs text-palette-darkteal outline-none"
-                >
-              </div>
-              <div id="sender-dropdown-list" class="max-h-44 overflow-y-auto space-y-1 no-scrollbar text-xs">
-                <!-- Populated via JS -->
-              </div>
-            </div>
-            <input type="hidden" id="real-sender-name" required>
-          </div>
-
-          <!-- PIN AUTHENTICATION CARD (APPEARS WHEN SENDER IS SELECTED) -->
-          <div id="sender-pin-gate" class="hidden bg-palette-cream/80 border border-palette-mint rounded-2xl p-4 text-center space-y-3 mb-4 shadow-sm">
-            <div class="w-10 h-10 rounded-full bg-palette-teal text-white flex items-center justify-center mx-auto text-base shadow-sm">
-              <i data-lucide="key-round" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h4 class="font-bold text-palette-darkteal text-xs uppercase tracking-wide">Enter Your 4-Digit PIN</h4>
-              <p class="text-[11px] text-palette-darkteal/80 mt-0.5">
-                To prevent snooping, enter your secret PIN to unlock your assigned receiver.
-              </p>
-            </div>
-            <div class="flex justify-center gap-2">
-              <input 
-                type="password" 
-                id="sender-pin-input" 
-                maxlength="4" 
-                inputmode="numeric" 
-                pattern="[0-9]*" 
-                placeholder="••••" 
-                class="w-32 bg-white border border-palette-teal/50 focus:border-palette-teal rounded-xl py-2 px-3 text-center text-base tracking-widest font-mono text-palette-darkteal outline-none shadow-inner"
-                onkeyup="if(event.key === 'Enter') verifySenderPIN()"
-              >
-              <button 
-                type="button" 
-                onclick="verifySenderPIN()" 
-                class="bg-palette-teal hover:bg-palette-darkteal text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm"
-              >
-                Unlock
-              </button>
-            </div>
-            <p id="sender-pin-error" class="hidden text-[10px] font-bold text-palette-coral">
-              Incorrect PIN. Please try again!
-            </p>
-          </div>
-
-          <!-- MISSION COMPLETED / LETTER ALREADY SENT LOCK CARD -->
-          <div id="already-sent-lockbox" class="hidden space-y-4">
-            <div class="bg-palette-cream/80 border border-palette-mint rounded-2xl p-4 text-center space-y-2 shadow-sm">
-              <div class="w-12 h-12 bg-palette-coral text-white rounded-full flex items-center justify-center mx-auto text-xl shadow-sm">
-                ✓
-              </div>
-              <h4 class="font-serif font-bold text-palette-darkteal text-base">Your Angel Mission is Complete!</h4>
-              <p class="text-xs text-palette-darkteal/90 leading-relaxed max-w-xs mx-auto" id="already-sent-message-notice">
-                You have already sealed and sent your letter.
-              </p>
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-palette-teal text-white px-3 py-1 rounded-full shadow-sm">
-                1 Letter Limit Enforced
-              </span>
-            </div>
-
-            <!-- Sent letter summary card -->
-            <div class="bg-white rounded-2xl p-4 border border-palette-mint/70 space-y-3 shadow-sm">
-              <div class="flex items-center justify-between border-b border-palette-mint/30 pb-2">
-                <div class="flex items-center gap-2">
-                  <span id="locked-sent-sticker" class="text-xl">💌</span>
-                  <div>
-                    <p class="text-xs font-bold text-palette-darkteal" id="locked-sent-alias">Your Disguise</p>
-                    <p class="text-[10px] text-palette-teal font-semibold" id="locked-sent-time">Sent</p>
-                  </div>
-                </div>
-                <span id="locked-sent-status" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-palette-cream text-palette-darkteal border border-palette-mint">
-                  Delivered
-                </span>
-              </div>
-
-              <div id="locked-sent-photo-wrap" class="hidden rounded-xl overflow-hidden border border-palette-mint bg-palette-lightvanilla max-h-44 flex items-center justify-center">
-                <img id="locked-sent-photo" src="" alt="Sent memory" class="w-full object-cover max-h-44">
-              </div>
-
-              <div class="p-3 bg-[#fffdf9] rounded-xl border border-palette-mint/30 text-palette-darkteal text-xs font-serif leading-relaxed italic" id="locked-sent-body">
-              </div>
-
-              <div id="locked-sent-hint-wrap" class="hidden bg-palette-cream/60 rounded-xl p-2.5 text-xs text-palette-darkteal flex items-start gap-1.5 border border-palette-cream">
-                <span class="text-xs">🔍</span>
-                <span class="font-semibold text-palette-teal" id="locked-sent-hint"></span>
-              </div>
-
-              <div class="pt-2 flex items-center justify-between border-t border-palette-mint/30">
-                <span class="text-[11px] font-bold text-palette-darkteal">Recipient Reactions:</span>
-                <span id="locked-sent-reactions" class="text-xs font-bold text-palette-coral">None yet</span>
-              </div>
-            </div>
-
-            <button 
-              type="button" 
-              onclick="switchTab('radar')" 
-              class="w-full py-3 rounded-2xl bg-palette-teal hover:bg-palette-darkteal text-white font-bold text-xs uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-1.5"
-            >
-              <i data-lucide="bell" class="w-4 h-4"></i>
-              <span>View In Angel Radar</span>
-            </button>
-          </div>
-
-          <!-- SEND FORM (HIDDEN UNTIL SENDER ENTERS CORRECT PIN) -->
-          <form id="angel-form" onsubmit="handleOpenPreview(event)" class="space-y-4 hidden">
-
-            <!-- 2. AUTOMATIC ASSIGNED RECIPIENT DISPLAY -->
-            <div id="recipient-auto-box" class="p-3.5 rounded-2xl bg-palette-cream/70 border border-palette-cream transition-all duration-300">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-10 h-10 rounded-xl bg-palette-coral text-white flex items-center justify-center text-lg shadow-sm font-bold">
-                    🎯
-                  </div>
-                  <div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-palette-darkteal block">Your Assigned Receiver:</span>
-                    <span id="auto-recipient-name" class="font-serif font-bold text-palette-darkteal text-base">••••••••</span>
-                  </div>
-                </div>
-                <span id="assignment-status-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-palette-teal text-white shadow-sm">
-                  Verified ✓
-                </span>
-              </div>
-              <input type="hidden" id="auto-recipient-val" required>
-            </div>
-
-            <!-- 3. CUSTOMIZE DISGUISED IDENTITY -->
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5 flex items-center justify-between">
-                <span>Disguise Codename (What your receiver sees)</span>
-                <span class="text-[10px] text-palette-teal font-semibold">Keeps you 100% secret</span>
-              </label>
-              <div class="relative">
-                <input 
-                  type="text" 
-                  id="sender-alias" 
-                  value="Your Guardian Angel 🪽" 
-                  placeholder="e.g. The Desk Fairy, Secret Well-Wisher, Coffee Addict" 
-                  class="w-full bg-white border border-palette-teal/40 focus:border-palette-teal focus:ring-1 focus:ring-palette-teal rounded-2xl py-3 pl-4 pr-11 text-sm text-palette-darkteal outline-none transition shadow-sm font-medium"
-                >
-                <button 
-                  type="button" 
-                  onclick="randomizeAlias()" 
-                  title="Randomize Disguise" 
-                  class="absolute right-2.5 top-2.5 text-palette-coral hover:scale-110 p-1 rounded-lg transition"
-                >
-                  <i data-lucide="sparkles" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-
-            <!-- 4. SECRET MESSAGE -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal">
-                  Your Anonymous Letter *
-                </label>
-                <span id="char-counter" class="text-[11px] text-palette-darkteal/60 font-semibold">0/600</span>
-              </div>
-              <textarea 
-                id="secret-message" 
-                rows="4" 
-                required 
-                maxlength="600"
-                oninput="updateCharCount(this)"
-                placeholder="Share words of kindness, appreciation, inside jokes, or cheer for your mortal..." 
-                class="w-full bg-white border border-palette-teal/40 focus:border-palette-teal focus:ring-1 focus:ring-palette-teal rounded-2xl p-4 text-sm text-palette-darkteal placeholder-stone-400 outline-none transition resize-none leading-relaxed shadow-sm font-serif"
-              ></textarea>
-            </div>
-
-            <!-- 5. OPTIONAL SECRET CLUE -->
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5 flex items-center gap-1">
-                <span>Secret Hint / Clue</span>
-                <span class="text-[10px] font-normal text-palette-darkteal/60">(Optional)</span>
-              </label>
-              <input 
-                type="text" 
-                id="secret-hint" 
-                placeholder="e.g. Look at who drinks tea from a blue flask ☕" 
-                class="w-full bg-white border border-palette-teal/40 focus:border-palette-teal rounded-2xl py-2.5 px-4 text-xs text-palette-darkteal placeholder-stone-400 outline-none transition shadow-sm"
-              >
-            </div>
-
-            <!-- 6. OPTIONAL PHOTO OR STICKER -->
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-2 flex items-center justify-between">
-                <span>Attach Photo or Mission Seal</span>
-                <span class="text-[10px] font-normal text-palette-darkteal/60">Optional</span>
-              </label>
-
-              <!-- Preset sticker badges -->
-              <div class="flex items-center gap-2 mb-2 overflow-x-auto no-scrollbar py-1">
-                <button type="button" onclick="selectPresetSticker('🪽')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🪽 Angel Wings</button>
-                <button type="button" onclick="selectPresetSticker('☕')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">☕ Warm Brew</button>
-                <button type="button" onclick="selectPresetSticker('🌟')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🌟 You Shine</button>
-                <button type="button" onclick="selectPresetSticker('🍪')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🍪 Cookie Treat</button>
-                <button type="button" onclick="selectPresetSticker('🎉')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🎉 Best Mortal</button>
-              </div>
-
-              <!-- Upload button -->
-              <div class="flex items-center gap-2">
-                <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 border border-dashed border-palette-teal/50 hover:border-palette-teal bg-white rounded-2xl py-2.5 px-3 text-xs font-bold text-palette-teal transition">
-                  <i data-lucide="image" class="w-4 h-4 text-palette-coral"></i>
-                  <span id="upload-label-text">Attach Custom Photo</span>
-                  <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
-                </label>
-                <button type="button" id="clear-photo-btn" onclick="clearPhoto()" class="hidden py-2.5 px-3 text-stone-400 hover:text-palette-coral border border-palette-teal/40 rounded-2xl bg-white text-xs">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-
-              <!-- Photo preview thumbnail -->
-              <div id="photo-preview-wrap" class="mt-2.5 hidden">
-                <div class="relative rounded-2xl overflow-hidden border border-palette-mint bg-palette-lightvanilla max-h-48 flex items-center justify-center p-2">
-                  <img id="photo-preview-img" src="" alt="Attached" class="max-h-44 object-contain rounded-xl">
-                  <div id="sticker-preview-text" class="hidden text-5xl py-4"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Preview Button -->
-            <div class="pt-2">
-              <button 
-                type="submit" 
-                class="w-full py-3.5 px-6 rounded-2xl bg-palette-coral hover:bg-[#e05846] text-white font-bold text-sm tracking-wide shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
-              >
-                <i data-lucide="eye" class="w-4 h-4"></i>
-                <span>Preview Letter First</span>
-              </button>
-            </div>
-
-          </form>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-2">Email Address</label>
+          <input id="email" type="email" required
+            class="w-full p-3 rounded-xl border border-palette-mint outline-none focus:ring-2 focus:ring-palette-teal">
         </div>
-      </section>
 
-      <!-- ================= VIEW 2: CHECK MY SECRET INBOX (1-NAME LOCKED) ================= -->
-      <section id="view-inbox" class="space-y-4 hidden">
-        
-        <!-- STEP A: Device Lock Setup -->
-        <div id="inbox-claim-card" class="bg-palette-lightvanilla/95 backdrop-blur-md rounded-3xl p-5 border border-palette-mint custom-shadow space-y-4">
-          <div class="text-center space-y-1">
-            <div class="w-12 h-12 bg-palette-cream text-palette-darkteal rounded-2xl flex items-center justify-center mx-auto text-xl shadow-inner mb-2 border border-palette-mint font-bold">
-              💌
-            </div>
-            <h3 class="font-serif text-lg font-bold text-palette-darkteal">Claim Your Secret Mailbox</h3>
-            <p class="text-xs text-palette-darkteal/80 max-w-xs mx-auto">
-              To keep letters private, this device locks to <span class="font-bold text-palette-coral">1 recipient name only</span>.
-            </p>
-          </div>
+        <div>
+          <label class="block text-xs font-bold mb-2">Password</label>
+          <input id="password" type="password" required
+            class="w-full p-3 rounded-xl border border-palette-mint outline-none focus:ring-2 focus:ring-palette-teal">
+        </div>
 
-          <!-- Name Dropdown for Claiming -->
-          <div class="relative">
-            <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5">
-              Select Your Name:
-            </label>
+        <button type="submit"
+          class="w-full bg-palette-teal hover:bg-palette-darkteal text-white p-3 rounded-xl font-bold transition">
+          Sign In
+        </button>
+      </form>
 
-            <div 
-              id="claim-dropdown-trigger" 
-              onclick="toggleClaimDropdown()" 
-              class="w-full bg-white border border-palette-teal/40 hover:border-palette-teal focus:border-palette-teal rounded-2xl py-3 px-4 text-sm text-palette-darkteal flex items-center justify-between cursor-pointer transition select-none shadow-sm"
-            >
-              <div class="flex items-center gap-2.5 overflow-hidden">
-                <span id="claim-selected-icon">🪽</span>
-                <span id="claim-selected-name" class="font-medium text-stone-400">Choose your name...</span>
-              </div>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-palette-teal shrink-0"></i>
-            </div>
+      <p id="login-error" class="text-sm text-red-600 mt-4 text-center"></p>
+    </section>
 
-            <!-- Claim dropdown popup -->
-            <div 
-              id="claim-dropdown-menu" 
-              class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-white border border-palette-teal/40 rounded-2xl shadow-xl p-2.5 space-y-2"
-            >
-              <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-palette-teal absolute left-3 top-2.5"></i>
-                <input 
-                  type="text" 
-                  id="claim-dropdown-search" 
-                  oninput="filterClaimOptions(this.value)" 
-                  placeholder="Find your name..." 
-                  class="w-full bg-[#fff9ed] border border-palette-teal/30 focus:border-palette-teal rounded-xl py-2 pl-9 pr-3 text-xs text-palette-darkteal outline-none"
-                >
-              </div>
-              <div id="claim-dropdown-list" class="max-h-40 overflow-y-auto space-y-1 no-scrollbar text-xs">
-                <!-- Populated via JS -->
-              </div>
-            </div>
-            <input type="hidden" id="claim-chosen-name">
-          </div>
+    <!-- DASHBOARD -->
+    <main id="dashboard-section" class="hidden space-y-6">
 
-          <!-- 4-Digit Passcode Verification for Inbox -->
+      <div class="bg-palette-lightvanilla rounded-2xl p-5 border border-palette-mint">
+        <p class="text-sm">Welcome back, Admin! ✨</p>
+        <h2 class="font-serif text-2xl font-bold mt-1">Your Guardian Angel Overview</h2>
+      </div>
+
+      <!-- STATISTICS -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-palette-lightvanilla rounded-2xl p-5 border border-palette-mint">
+          <p class="text-sm text-gray-500">Participants</p>
+          <h3 id="participant-count" class="text-3xl font-bold mt-2">0</h3>
+        </div>
+
+        <div class="bg-palette-lightvanilla rounded-2xl p-5 border border-palette-mint">
+          <p class="text-sm text-gray-500">Events</p>
+          <h3 id="event-count" class="text-3xl font-bold mt-2">0</h3>
+        </div>
+
+        <div class="bg-palette-lightvanilla rounded-2xl p-5 border border-palette-mint">
+          <p class="text-sm text-gray-500">Assignments</p>
+          <h3 id="assignment-count" class="text-3xl font-bold mt-2">0</h3>
+        </div>
+      </div>
+
+      <!-- PARTICIPANTS -->
+      <section class="bg-palette-lightvanilla rounded-3xl p-5 md:p-7 border border-palette-mint shadow-lg">
+        <div class="flex justify-between items-center mb-5">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5 flex items-center justify-between">
-              <span>Enter Your 4-Digit PIN</span>
-              <span class="text-[10px] text-palette-teal font-semibold">Your Private PIN</span>
-            </label>
-            <input 
-              type="password" 
-              inputmode="numeric" 
-              maxlength="4" 
-              id="claim-passcode" 
-              placeholder="••••" 
-              class="w-full bg-white border border-palette-teal/40 focus:border-palette-teal rounded-2xl py-2.5 px-4 text-sm text-center tracking-widest font-mono text-palette-darkteal outline-none shadow-sm"
-            >
+            <h2 class="font-serif text-xl font-bold">Participants</h2>
+            <p class="text-xs text-gray-500 mt-1">Add people to your Guardian Angel game.</p>
           </div>
+          <span class="text-2xl">👥</span>
+        </div>
 
-          <button 
-            type="button" 
-            onclick="claimIdentityAndUnlock()" 
-            class="w-full py-3.5 px-4 rounded-2xl bg-palette-teal hover:bg-palette-darkteal text-white font-bold text-xs uppercase tracking-wider shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
-          >
-            <i data-lucide="lock" class="w-4 h-4"></i>
-            <span>Lock Device & View My Letters</span>
+        <form id="participant-form" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+          <input id="participant-name" placeholder="Display name" required
+            class="p-3 rounded-xl border border-palette-mint text-sm">
+
+          <input id="participant-login" placeholder="Login name (e.g. iman)" required
+            pattern="[a-zA-Z0-9_-]+"
+            class="p-3 rounded-xl border border-palette-mint text-sm">
+
+          <input id="participant-pin" placeholder="4-digit PIN" required
+            inputmode="numeric" maxlength="4" pattern="[0-9]{4}"
+            class="p-3 rounded-xl border border-palette-mint text-sm">
+
+          <button type="submit"
+            class="md:col-span-3 bg-palette-coral hover:bg-red-500 text-white p-3 rounded-xl font-bold text-sm">
+            + Add Participant
           </button>
-        </div>
+        </form>
 
-        <!-- STEP B: Active Locked Inbox Bar -->
-        <div id="inbox-locked-bar" class="hidden bg-palette-lightvanilla/95 backdrop-blur-md rounded-2xl p-4 border border-palette-mint shadow-sm flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-full bg-palette-cream text-palette-darkteal flex items-center justify-center text-sm font-bold border border-palette-mint">
-              🔒
-            </div>
-            <div>
-              <p class="text-xs font-bold text-palette-darkteal flex items-center gap-1.5">
-                <span id="locked-user-name">User</span>'s Mailbox
-                <span class="bg-palette-mint/40 text-palette-darkteal text-[9px] px-2 py-0.5 rounded-full font-bold">Private Lock</span>
-              </p>
-              <p class="text-[10px] text-palette-darkteal/60">Strictly locked to your device</p>
-            </div>
-          </div>
-          <button 
-            type="button" 
-            onclick="promptSwitchIdentity()" 
-            class="text-[11px] font-bold text-palette-coral hover:underline underline-offset-2 transition"
-          >
-            Switch Name
-          </button>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="border-b border-palette-mint">
+              <tr>
+                <th class="py-3">Name</th>
+                <th>Login</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="participants-list"></tbody>
+          </table>
         </div>
-
-        <!-- Results Count Banner -->
-        <div id="results-banner" class="hidden flex items-center justify-between px-2 text-xs font-semibold text-palette-darkteal">
-          <span id="results-headline">Found 0 letters</span>
-          <span class="text-[10px] text-palette-darkteal bg-palette-cream px-2.5 py-0.5 rounded-full font-bold border border-palette-mint/70">Tap a reaction to notify your Angel!</span>
-        </div>
-
-        <!-- Letters List Container -->
-        <div id="letters-container" class="space-y-4">
-          <!-- Dynamically populated letters -->
-        </div>
-
-        <!-- Empty state default -->
-        <div id="empty-state" class="hidden bg-palette-lightvanilla/80 backdrop-blur-sm border border-dashed border-palette-teal/40 rounded-3xl p-8 text-center space-y-3">
-          <div class="w-14 h-14 bg-palette-cream text-palette-darkteal rounded-full flex items-center justify-center mx-auto text-2xl border border-palette-mint">
-            🕊️
-          </div>
-          <h3 class="font-serif font-bold text-palette-darkteal text-base">No Secret Letters Yet</h3>
-          <p class="text-palette-darkteal/80 text-xs max-w-xs mx-auto leading-relaxed">
-            Your Guardian Angel is crafting your note. Check back soon!
-          </p>
-        </div>
-
       </section>
 
-      <!-- ================= VIEW 3: ANGEL RADAR (SENDER STATUS & NOTIFICATIONS) ================= -->
-      <section id="view-radar" class="space-y-4 hidden">
-        <div class="bg-palette-lightvanilla/95 backdrop-blur-md rounded-3xl p-5 border border-palette-mint custom-shadow space-y-3">
-          <div class="flex items-center justify-between border-b border-palette-mint/40 pb-3">
-            <div class="flex items-center gap-2">
-              <div class="w-9 h-9 rounded-xl bg-palette-coral text-white flex items-center justify-center text-base shadow-sm">
-                📡
-              </div>
-              <div>
-                <h3 class="font-serif font-bold text-palette-darkteal text-base">Angel Radar & Feed</h3>
-                <p class="text-[10px] text-palette-darkteal/70">Live delivery & reaction notifications</p>
-              </div>
-            </div>
-            <button onclick="markAllNotificationsRead()" class="text-[11px] font-bold text-palette-teal hover:text-palette-darkteal">
-              Clear All
-            </button>
+      <!-- EVENTS -->
+      <section class="bg-palette-lightvanilla rounded-3xl p-5 md:p-7 border border-palette-mint shadow-lg">
+        <div class="flex justify-between items-center mb-5">
+          <div>
+            <h2 class="font-serif text-xl font-bold">Events</h2>
+            <p class="text-xs text-gray-500 mt-1">Create an event for your game.</p>
           </div>
-
-          <!-- Live Activity Log -->
-          <div id="notifications-stream" class="space-y-2.5">
-            <!-- Populated via JS -->
-          </div>
-
-          <!-- Letters Sent by You -->
-          <div class="pt-3 border-t border-palette-mint/50">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-palette-darkteal">Letters You've Dispatched:</span>
-              <span id="sent-count-badge" class="text-[10px] bg-palette-cream font-bold px-2 py-0.5 rounded-full text-palette-darkteal border border-palette-mint">0 Sent</span>
-            </div>
-            <div id="sent-letters-feed" class="space-y-2 max-h-52 overflow-y-auto no-scrollbar text-xs">
-              <!-- Dynamically populated sent notes -->
-            </div>
-          </div>
+          <span class="text-2xl">🎉</span>
         </div>
+
+        <form id="event-form" class="space-y-3 mb-6">
+          <input id="event-title" placeholder="Event title" required
+            class="w-full p-3 rounded-xl border border-palette-mint text-sm">
+
+          <textarea id="event-description" placeholder="Event description (optional)"
+            class="w-full p-3 rounded-xl border border-palette-mint text-sm"></textarea>
+
+          <button type="submit"
+            class="bg-palette-teal hover:bg-palette-darkteal text-white p-3 rounded-xl font-bold text-sm">
+            + Create Event
+          </button>
+        </form>
+
+        <div id="events-list" class="space-y-3"></div>
       </section>
+
+      <!-- ASSIGNMENTS -->
+      <section class="bg-palette-lightvanilla rounded-3xl p-5 md:p-7 border border-palette-mint shadow-lg">
+        <div class="flex justify-between items-center mb-5">
+          <div>
+            <h2 class="font-serif text-xl font-bold">Manual Assignments</h2>
+            <p class="text-xs text-gray-500 mt-1">Choose who each Guardian Angel will write to.</p>
+          </div>
+          <span class="text-2xl">💌</span>
+        </div>
+
+        <form id="assignment-form" class="space-y-3 mb-6">
+
+          <select id="assignment-event" required
+            class="w-full p-3 rounded-xl border border-palette-mint text-sm">
+            <option value="">Select event</option>
+          </select>
+
+          <select id="assignment-guardian" required
+            class="w-full p-3 rounded-xl border border-palette-mint text-sm">
+            <option value="">Select Guardian Angel</option>
+          </select>
+
+          <select id="assignment-recipient" required
+            class="w-full p-3 rounded-xl border border-palette-mint text-sm">
+            <option value="">Select recipient</option>
+          </select>
+
+          <button type="submit"
+            class="w-full bg-palette-coral hover:bg-red-500 text-white p-3 rounded-xl font-bold text-sm">
+            Assign Recipient
+          </button>
+        </form>
+
+        <div id="assignments-list" class="space-y-3"></div>
+      </section>
+
+      <!-- MESSAGES -->
+      <section class="bg-palette-lightvanilla rounded-3xl p-5 md:p-7 border border-palette-mint shadow-lg">
+        <div class="flex justify-between items-center mb-5 gap-3">
+          <div>
+            <h2 class="font-serif text-xl font-bold">Messages <span id="message-count" class="text-sm text-gray-500 font-normal"></span></h2>
+            <p class="text-xs text-gray-500 mt-1">Every letter participants send to their recipient (admin only).</p>
+          </div>
+          <span class="text-2xl">✉️</span>
+        </div>
+        <div class="flex gap-2 mb-4">
+          <input id="message-search" oninput="renderMessages()" placeholder="Search sender, recipient or text..."
+            class="flex-1 p-3 rounded-xl border border-palette-mint text-sm">
+          <button onclick="loadMessages()" class="bg-palette-teal text-white px-4 rounded-xl text-sm font-bold">Refresh</button>
+        </div>
+        <div id="messages-list" class="space-y-3"></div>
+      </section>
+
+      <p id="dashboard-message" class="text-center text-sm font-bold"></p>
 
     </main>
-
-    <!-- ================= MODAL: LETTER PREVIEW ================= -->
-    <div id="preview-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden transition-all duration-300">
-      <div class="bg-palette-lightvanilla rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-4 border border-palette-mint max-h-[90vh] overflow-y-auto no-scrollbar">
-        
-        <div class="flex items-center justify-between border-b border-palette-mint/40 pb-2.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-palette-darkteal flex items-center gap-1.5">
-            <span>✨</span> Letter Preview
-          </span>
-          <button type="button" onclick="closePreviewModal()" class="text-stone-400 hover:text-stone-600 p-1">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <p class="text-xs text-palette-darkteal/80 leading-tight">
-          Here is how your note appears to <strong id="preview-recipient-header" class="text-palette-coral font-serif">Mortal</strong>:
-        </p>
-
-        <!-- Preview Card -->
-        <div class="bg-white rounded-2xl p-4 border border-palette-mint shadow-inner space-y-3">
-          
-          <div class="flex items-center justify-between pb-2 border-b border-palette-mint/30">
-            <div class="flex items-center gap-2">
-              <span id="preview-sticker" class="text-2xl">💌</span>
-              <div>
-                <p id="preview-sender" class="text-xs font-bold text-palette-darkteal">Disguised Angel</p>
-                <p class="text-[10px] text-palette-teal font-semibold">Delivered sealed & anonymous</p>
-              </div>
-            </div>
-            <span class="bg-palette-cream text-palette-darkteal text-[10px] font-bold px-2 py-0.5 rounded-full border border-palette-mint">For Mortal</span>
-          </div>
-
-          <!-- Preview Photo if present -->
-          <div id="preview-photo-wrap" class="hidden rounded-xl overflow-hidden border border-palette-mint bg-palette-lightvanilla max-h-48 flex items-center justify-center">
-            <img id="preview-photo-img" src="" alt="Photo Preview" class="w-full object-cover max-h-48">
-          </div>
-
-          <!-- Preview Body -->
-          <div id="preview-message-body" class="p-3 bg-[#fffdf9] rounded-xl border border-palette-mint/40 text-palette-darkteal text-xs sm:text-sm font-serif leading-relaxed whitespace-pre-wrap">
-          </div>
-
-          <!-- Preview Clue -->
-          <div id="preview-hint-wrap" class="hidden bg-palette-cream/70 border border-palette-cream rounded-xl p-2.5 text-xs text-palette-darkteal flex items-start gap-2">
-            <span class="text-sm">🔍</span>
-            <div>
-              <span class="font-bold">Angel Clue: </span>
-              <span id="preview-hint-text" class="text-palette-teal font-medium"></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Modal Actions -->
-        <div class="pt-1 flex items-center gap-2">
-          <button 
-            type="button" 
-            onclick="closePreviewModal()" 
-            class="flex-1 py-3 rounded-xl bg-palette-mint/30 hover:bg-palette-mint/50 text-palette-darkteal text-xs font-bold transition"
-          >
-            Edit Letter
-          </button>
-          <button 
-            type="button" 
-            onclick="finalizeAndSendNote()" 
-            class="flex-1 py-3 rounded-xl bg-palette-coral hover:bg-[#e05846] text-white font-bold text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5"
-          >
-            <i data-lucide="send" class="w-3.5 h-3.5"></i>
-            <span>Confirm & Send 🪽</span>
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- SUCCESS MODAL -->
-    <div id="success-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm hidden transition-all duration-300">
-      <div class="bg-palette-lightvanilla rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl space-y-4 transform transition-all border border-palette-mint scale-95" id="modal-card">
-        <div class="w-16 h-16 bg-palette-coral text-white rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner border border-white animate-bounce">
-          🪽
-        </div>
-        <div>
-          <h3 class="font-serif text-xl font-bold text-palette-darkteal">Letter Sealed!</h3>
-          <p class="text-xs text-palette-darkteal/90 mt-1.5 leading-relaxed" id="modal-subtext">
-            Your anonymous letter has been sent. You'll receive radar alerts when they open and react!
-          </p>
-        </div>
-        <div class="pt-2">
-          <button onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-palette-teal hover:bg-palette-darkteal text-white font-bold text-xs shadow transition">
-            Got It
-          </button>
-        </div>
-      </div>
-    </div>
-
   </div>
 
-  <script>
-    // ==========================================
-    // DATA KEYS & STATE
-    // ==========================================
-    const STORAGE_KEY_NOTES = 'guardian_angel_notes_v4';
-    const STORAGE_KEY_CLAIM = 'guardian_angel_claimed_device_v4';
-    const STORAGE_KEY_EVENTS = 'guardian_angel_events_v4';
-
-    /* ========================================================================
-       🔒 MASTER ROSTER & PIN CONFIGURATION (ORGANIZER ONLY)
-       Each user has their assigned mortal AND a private 4-digit PIN.
-       Replace names and PINs with your real participants!
-       Tip: PINs can be the last 4 digits of their phone numbers.
-       ======================================================================== */
-    const SECRET_CONFIG = {
-      'Nia':    { mortal: 'Irfan',  pin: '1111' },
-      'Irfan':  { mortal: 'Zonje',  pin: '2222' },
-      'Zonje':  { mortal: 'Afaf',   pin: '3333' },
-      'Afaf':   { mortal: 'Haslin', pin: '4444' },
-      'Haslin': { mortal: 'Nik',    pin: '5555' },
-      'Nik':    { mortal: 'Adlin',  pin: '6666' },
-      'Adlin':  { mortal: 'Iman',   pin: '7777' },
-      'Iman':   { mortal: 'Nia',    pin: '8888' }
-    };
-
-    const SEED_MESSAGES = [
-      {
-        id: 'msg-seed-1',
-        senderReal: 'Nia',
-        recipient: 'Irfan',
-        senderAlias: 'Cutest Supreme 🌿',
-        message: 'Wishing you the best week Pan! You did an amazing job running the presentation yesterday. Keep your head high and stay awesome!',
-        hint: 'I work with calculator ⌨️',
-        sticker: '🌟',
-        photo: null,
-        reactions: { '❤️': 1 },
-        timestamp: Date.now() - 3600000 * 4,
-        opened: true,
-        openedAt: Date.now() - 3600000 * 3
-      }
-    ];
-
-    const SEED_EVENTS = [
-      {
-        id: 'ev-seed-1',
-        senderReal: 'Nia',
-        title: 'New Reaction ❤️!',
-        text: 'Irfan reacted with ❤️ to your anonymous letter!',
-        timestamp: Date.now() - 3600000 * 3,
-        read: false
-      }
-    ];
-
-    let messages = [];
-    let events = [];
-    let claimedIdentity = null;
-    let unlockedSender = null; // Stores authenticated sender name for current session
-
-    let currentPhotoBase64 = null;
-    let currentSticker = null;
-    let pendingNotePayload = null;
-
-    function loadInitialState() {
-      // Notes
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY_NOTES);
-        messages = stored ? JSON.parse(stored) : SEED_MESSAGES;
-      } catch (e) {
-        messages = SEED_MESSAGES;
-      }
-
-      // Claimed Device
-      try {
-        const storedClaim = localStorage.getItem(STORAGE_KEY_CLAIM);
-        claimedIdentity = storedClaim ? JSON.parse(storedClaim) : null;
-      } catch (e) {
-        claimedIdentity = null;
-      }
-
-      // Notification Events
-      try {
-        const storedEvents = localStorage.getItem(STORAGE_KEY_EVENTS);
-        events = storedEvents ? JSON.parse(storedEvents) : SEED_EVENTS;
-      } catch (e) {
-        events = SEED_EVENTS;
-      }
-
-      renderSenderDropdownOptions();
-      renderClaimDropdownOptions();
-      syncInboxView();
-      renderRadarView();
-      updateUnreadBadges();
-    }
-
-    function saveMessages() {
-      try { localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(messages)); } catch (e) {}
-    }
-
-    function saveEvents() {
-      try { localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events)); } catch (e) {}
-    }
-
-    function saveClaim() {
-      try {
-        if (claimedIdentity) {
-          localStorage.setItem(STORAGE_KEY_CLAIM, JSON.stringify(claimedIdentity));
-        } else {
-          localStorage.removeItem(STORAGE_KEY_CLAIM);
-        }
-      } catch (e) {}
-    }
-
-    // ==========================================
-    // NOTIFICATION ENGINE
-    // ==========================================
-    function triggerNotificationForSender(senderReal, title, bodyText) {
-      const newEvent = {
-        id: 'ev-' + Date.now(),
-        senderReal: senderReal,
-        title: title,
-        text: bodyText,
-        timestamp: Date.now(),
-        read: false
-      };
-
-      events.unshift(newEvent);
-      saveEvents();
-      updateUnreadBadges();
-      renderRadarView();
-      showNotificationToast(title, bodyText);
-    }
-
-    function showNotificationToast(title, bodyText) {
-      const toast = document.getElementById('angel-notification-toast');
-      document.getElementById('toast-notify-title').textContent = title;
-      document.getElementById('toast-notify-body').textContent = bodyText;
-
-      toast.classList.remove('hidden');
-      setTimeout(() => {
-        toast.classList.remove('-translate-y-24');
-        toast.classList.add('translate-y-0');
-      }, 10);
-
-      setTimeout(() => {
-        hideNotificationToast();
-      }, 4500);
-    }
-
-    function hideNotificationToast() {
-      const toast = document.getElementById('angel-notification-toast');
-      toast.classList.add('-translate-y-24');
-      toast.classList.remove('translate-y-0');
-      setTimeout(() => toast.classList.add('hidden'), 300);
-    }
-
-    function updateUnreadBadges() {
-      const unreadCount = events.filter(e => !e.read).length;
-      const navBadge = document.getElementById('nav-reaction-badge');
-
-      if (unreadCount > 0) {
-        navBadge.classList.remove('hidden');
-        navBadge.textContent = unreadCount;
-      } else {
-        navBadge.classList.add('hidden');
-      }
-    }
-
-    function markAllNotificationsRead() {
-      events.forEach(e => e.read = true);
-      saveEvents();
-      updateUnreadBadges();
-      renderRadarView();
-      showToast("Notifications cleared!");
-    }
-
-    // ==========================================
-    // SENDER SELECTION & PIN VERIFICATION
-    // ==========================================
-    function toggleSenderDropdown() {
-      const menu = document.getElementById('sender-dropdown-menu');
-      const isHidden = menu.classList.contains('hidden');
-      closeAllDropdowns();
-      if (isHidden) {
-        menu.classList.remove('hidden');
-        document.getElementById('sender-search-input').focus();
-      }
-    }
-
-    function renderSenderDropdownOptions(filter = '') {
-      const list = document.getElementById('sender-dropdown-list');
-      const q = filter.trim().toLowerCase();
-      const allAngels = Object.keys(SECRET_CONFIG);
-      const filtered = allAngels.filter(name => name.toLowerCase().includes(q));
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<p class="text-stone-400 text-center py-2 text-xs italic">No matching name</p>`;
-      } else {
-        list.innerHTML = filtered.map(name => `
-          <button 
-            type="button" 
-            onclick="selectSenderName('${escapeHtml(name)}')" 
-            class="w-full text-left px-3 py-2 rounded-xl hover:bg-palette-cream/60 transition flex items-center justify-between"
-          >
-            <span class="font-bold text-palette-darkteal">${escapeHtml(name)}</span>
-            <span class="text-[10px] text-palette-teal font-semibold">Select</span>
-          </button>
-        `).join('');
-      }
-      lucide.createIcons();
-    }
-
-    function filterSenderOptions(val) {
-      renderSenderDropdownOptions(val);
-    }
-
-    function selectSenderName(name) {
-      document.getElementById('real-sender-name').value = name;
-      document.getElementById('sender-selected-name').textContent = name;
-      document.getElementById('sender-selected-name').className = "font-bold text-palette-darkteal";
-      document.getElementById('sender-selected-icon').textContent = "🪽";
-      closeAllDropdowns();
-
-      // Check if this sender was already unlocked in this session
-      if (unlockedSender === name) {
-        displaySenderFormOrLock(name);
-        return;
-      }
-
-      // Hide active forms and prompt for PIN
-      document.getElementById('angel-form').classList.add('hidden');
-      document.getElementById('already-sent-lockbox').classList.add('hidden');
-      
-      const pinGate = document.getElementById('sender-pin-gate');
-      pinGate.classList.remove('hidden');
-      document.getElementById('sender-pin-input').value = '';
-      document.getElementById('sender-pin-error').classList.add('hidden');
-      setTimeout(() => document.getElementById('sender-pin-input').focus(), 150);
-    }
-
-    function verifySenderPIN() {
-      const sender = document.getElementById('real-sender-name').value;
-      const enteredPIN = document.getElementById('sender-pin-input').value.trim();
-      const config = SECRET_CONFIG[sender];
-
-      if (!config) return;
-
-      if (enteredPIN === config.pin) {
-        unlockedSender = sender;
-        document.getElementById('sender-pin-gate').classList.add('hidden');
-        document.getElementById('sender-pin-error').classList.add('hidden');
-        showToast(`Welcome, ${sender}! Mission unlocked 🪽`);
-        displaySenderFormOrLock(sender);
-      } else {
-        document.getElementById('sender-pin-error').classList.remove('hidden');
-        document.getElementById('sender-pin-input').value = '';
-        document.getElementById('sender-pin-input').focus();
-      }
-    }
-
-    function displaySenderFormOrLock(name) {
-      const existingLetter = messages.find(m => m.senderReal === name);
-      const config = SECRET_CONFIG[name];
-      const assignedMortal = config ? config.mortal : null;
-
-      const sendForm = document.getElementById('angel-form');
-      const lockBox = document.getElementById('already-sent-lockbox');
-
-      if (existingLetter) {
-        sendForm.classList.add('hidden');
-        lockBox.classList.remove('hidden');
-
-        document.getElementById('already-sent-message-notice').innerHTML = 
-          `Your Angel mission is complete! You have already sealed and sent your letter to <strong class="text-palette-coral">${escapeHtml(existingLetter.recipient)}</strong>.`;
-
-        document.getElementById('locked-sent-alias').textContent = existingLetter.senderAlias || 'Your Guardian Angel';
-        document.getElementById('locked-sent-time').textContent = formatTimeAgo(existingLetter.timestamp);
-        document.getElementById('locked-sent-sticker').textContent = existingLetter.sticker || '💌';
-        document.getElementById('locked-sent-body').textContent = `"${existingLetter.message}"`;
-        document.getElementById('locked-sent-status').textContent = existingLetter.opened ? '✓ Opened by Mortal' : '⏳ Sealed in Mailbox';
-
-        const photoWrap = document.getElementById('locked-sent-photo-wrap');
-        const photoEl = document.getElementById('locked-sent-photo');
-        if (existingLetter.photo) {
-          photoEl.src = existingLetter.photo;
-          photoWrap.classList.remove('hidden');
-        } else {
-          photoWrap.classList.add('hidden');
-        }
-
-        const hintWrap = document.getElementById('locked-sent-hint-wrap');
-        const hintEl = document.getElementById('locked-sent-hint');
-        if (existingLetter.hint) {
-          hintEl.textContent = `Clue: ${existingLetter.hint}`;
-          hintWrap.classList.remove('hidden');
-        } else {
-          hintWrap.classList.add('hidden');
-        }
-
-        const reactionSummary = Object.entries(existingLetter.reactions || {})
-          .map(([emoji, count]) => `${emoji} ${count}`)
-          .join('  ');
-        document.getElementById('locked-sent-reactions').textContent = reactionSummary || 'No reactions yet';
-
-      } else {
-        lockBox.classList.add('hidden');
-        sendForm.classList.remove('hidden');
-
-        const autoBoxName = document.getElementById('auto-recipient-name');
-        const autoBoxVal = document.getElementById('auto-recipient-val');
-        const badge = document.getElementById('assignment-status-badge');
-
-        if (assignedMortal) {
-          autoBoxName.textContent = assignedMortal;
-          autoBoxVal.value = assignedMortal;
-          badge.textContent = "Verified ✓";
-          badge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-palette-teal text-white shadow-sm";
-        } else {
-          autoBoxName.textContent = "No assigned mortal found";
-          autoBoxVal.value = "";
-          badge.textContent = "Missing assignment";
-          badge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-palette-coral text-white";
-        }
-      }
-
-      renderRadarView();
-    }
-
-    // ==========================================
-    // RECIPIENT CLAIM / INBOX LOCK
-    // ==========================================
-    function toggleClaimDropdown() {
-      const menu = document.getElementById('claim-dropdown-menu');
-      const isHidden = menu.classList.contains('hidden');
-      closeAllDropdowns();
-      if (isHidden) {
-        menu.classList.remove('hidden');
-        document.getElementById('claim-dropdown-search').focus();
-      }
-    }
-
-    function renderClaimDropdownOptions(filter = '') {
-      const list = document.getElementById('claim-dropdown-list');
-      const q = filter.trim().toLowerCase();
-      
-      const allMortals = Object.values(SECRET_CONFIG).map(c => c.mortal);
-      const allNames = Array.from(new Set([...Object.keys(SECRET_CONFIG), ...allMortals]));
-      const filtered = allNames.filter(name => name.toLowerCase().includes(q));
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<p class="text-stone-400 text-center py-2 text-xs italic">No person found</p>`;
-      } else {
-        list.innerHTML = filtered.map(name => `
-          <button 
-            type="button" 
-            onclick="selectClaimName('${escapeHtml(name)}')" 
-            class="w-full text-left px-3 py-2 rounded-xl hover:bg-palette-cream/60 transition flex items-center justify-between"
-          >
-            <span class="font-bold text-palette-darkteal">${escapeHtml(name)}</span>
-            <span class="text-[10px] text-palette-coral font-bold">Claim</span>
-          </button>
-        `).join('');
-      }
-    }
-
-    function filterClaimOptions(val) {
-      renderClaimDropdownOptions(val);
-    }
-
-    function selectClaimName(name) {
-      document.getElementById('claim-chosen-name').value = name;
-      document.getElementById('claim-selected-name').textContent = name;
-      document.getElementById('claim-selected-name').className = "font-bold text-palette-darkteal";
-      document.getElementById('claim-selected-icon').textContent = "👤";
-      closeAllDropdowns();
-    }
-
-    function claimIdentityAndUnlock() {
-      const chosenName = document.getElementById('claim-chosen-name').value;
-      const passcode = document.getElementById('claim-passcode').value.trim();
-
-      if (!chosenName) {
-        showToast("Please select your name first!");
-        return;
-      }
-
-      // Check PIN against master configuration
-      const config = SECRET_CONFIG[chosenName];
-      if (config && config.pin && passcode !== config.pin) {
-        showToast("Incorrect 4-digit PIN! Please check with organizer.");
-        return;
-      }
-
-      claimedIdentity = { name: chosenName };
-      saveClaim();
-
-      syncInboxView();
-      showToast(`Mailbox locked to ${chosenName}! 🪽`);
-    }
-
-    function promptSwitchIdentity() {
-      const confirmChange = window.confirm ? confirm(`Reset device identity from "${claimedIdentity.name}"?`) : true;
-      if (confirmChange) {
-        claimedIdentity = null;
-        saveClaim();
-        syncInboxView();
-        showToast("Device lock reset.");
-      }
-    }
-
-    function syncInboxView() {
-      const claimCard = document.getElementById('inbox-claim-card');
-      const lockedBar = document.getElementById('inbox-locked-bar');
-      const lettersContainer = document.getElementById('letters-container');
-      const emptyState = document.getElementById('empty-state');
-      const resultsBanner = document.getElementById('results-banner');
-      const headline = document.getElementById('results-headline');
-
-      if (!claimedIdentity) {
-        claimCard.classList.remove('hidden');
-        lockedBar.classList.add('hidden');
-        lettersContainer.innerHTML = '';
-        emptyState.classList.add('hidden');
-        resultsBanner.classList.add('hidden');
-        return;
-      }
-
-      claimCard.classList.add('hidden');
-      lockedBar.classList.remove('hidden');
-      document.getElementById('locked-user-name').textContent = claimedIdentity.name;
-
-      const matched = messages.filter(m => m.recipient && m.recipient.toLowerCase().trim() === claimedIdentity.name.toLowerCase().trim());
-      resultsBanner.classList.remove('hidden');
-
-      if (matched.length === 0) {
-        headline.textContent = `0 letters for ${claimedIdentity.name}`;
-        emptyState.classList.remove('hidden');
-        lettersContainer.innerHTML = '';
-      } else {
-        headline.textContent = `${matched.length} ${matched.length === 1 ? 'letter' : 'letters'} for ${claimedIdentity.name}`;
-        emptyState.classList.add('hidden');
-        lettersContainer.innerHTML = matched.map((msg) => renderLetterCard(msg)).join('');
-      }
-
-      lucide.createIcons();
-    }
-
-    // ==========================================
-    // RADAR VIEW
-    // ==========================================
-    function renderRadarView() {
-      const stream = document.getElementById('notifications-stream');
-      const sentContainer = document.getElementById('sent-letters-feed');
-      const sentBadge = document.getElementById('sent-count-badge');
-      const currentSenderReal = document.getElementById('real-sender-name').value.trim();
-
-      if (events.length === 0) {
-        stream.innerHTML = `<div class="p-4 text-center text-xs text-stone-400 italic">No activity yet. When your mortal opens or reacts to letters, you'll see alerts here!</div>`;
-      } else {
-        stream.innerHTML = events.slice(0, 8).map(ev => `
-          <div class="p-3 bg-white rounded-2xl border border-palette-mint/40 flex items-start justify-between gap-2 shadow-sm ${ev.read ? 'opacity-70' : 'ring-2 ring-palette-coral/30'}">
-            <div class="flex items-start gap-2.5">
-              <span class="text-lg">💌</span>
-              <div>
-                <p class="text-xs font-bold text-palette-darkteal">${escapeHtml(ev.title || 'Mortal Reaction')}</p>
-                <p class="text-[11px] text-palette-teal mt-0.5 leading-snug">${escapeHtml(ev.text)}</p>
-                <p class="text-[9px] text-stone-400 mt-1">${formatTimeAgo(ev.timestamp)}</p>
-              </div>
-            </div>
-            ${!ev.read ? '<span class="w-2 h-2 rounded-full bg-palette-coral shrink-0 mt-1"></span>' : ''}
-          </div>
-        `).join('');
-      }
-
-      let sentList = messages;
-      if (currentSenderReal && unlockedSender === currentSenderReal) {
-        sentList = messages.filter(m => m.senderReal === currentSenderReal);
-      }
-      sentBadge.textContent = `${sentList.length} Dispatched`;
-
-      if (sentList.length === 0) {
-        sentContainer.innerHTML = `<p class="text-stone-400 text-center py-3 italic">No letters dispatched under ${currentSenderReal || 'your name'} yet.</p>`;
-      } else {
-        sentContainer.innerHTML = sentList.map(msg => {
-          const reactionSummary = Object.entries(msg.reactions || {})
-            .map(([emoji, count]) => `${emoji} ${count}`)
-            .join('  ');
-
-          return `
-            <div class="p-2.5 bg-white rounded-xl border border-palette-teal/30 flex items-center justify-between">
-              <div>
-                <p class="font-bold text-palette-darkteal">To: ${escapeHtml(msg.recipient)}</p>
-                <p class="text-[10px] text-palette-teal">Status: ${msg.opened ? '✓ Opened by Mortal' : '⏳ Sealed in inbox'}</p>
-              </div>
-              <div class="text-right">
-                <span class="text-[10px] font-bold text-palette-coral">${reactionSummary || 'No reactions yet'}</span>
-                <p class="text-[9px] text-stone-400">${formatTimeAgo(msg.timestamp)}</p>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-      lucide.createIcons();
-    }
-
-    // ==========================================
-    // LETTER PREVIEW WORKFLOW
-    // ==========================================
-    function closePreviewModal() {
-      const modal = document.getElementById('preview-modal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function handleOpenPreview(e) {
-      e.preventDefault();
-
-      const senderReal = document.getElementById('real-sender-name').value.trim();
-      const autoRecipient = document.getElementById('auto-recipient-val').value.trim();
-      const senderDisguise = document.getElementById('sender-alias').value.trim() || 'Your Guardian Angel 🪽';
-      const message = document.getElementById('secret-message').value.trim();
-      const hint = document.getElementById('secret-hint').value.trim() || null;
-
-      if (!senderReal || unlockedSender !== senderReal) {
-        showToast("Please enter your PIN first!");
-        return;
-      }
-
-      const existing = messages.find(m => m.senderReal === senderReal);
-      if (existing) {
-        showToast("You have already sent your letter!");
-        displaySenderFormOrLock(senderReal);
-        return;
-      }
-
-      if (!autoRecipient) {
-        showToast("No assigned recipient found!");
-        return;
-      }
-      if (!message) {
-        showToast("Please compose a message!");
-        return;
-      }
-
-      pendingNotePayload = {
-        senderReal,
-        recipient: autoRecipient,
-        senderAlias: senderDisguise,
-        message,
-        hint,
-        photo: currentPhotoBase64,
-        sticker: currentSticker || '💌'
-      };
-
-      document.getElementById('preview-recipient-header').textContent = autoRecipient;
-      document.getElementById('preview-sender').textContent = senderDisguise;
-      document.getElementById('preview-message-body').textContent = message;
-      document.getElementById('preview-sticker').textContent = pendingNotePayload.sticker;
-
-      const photoWrap = document.getElementById('preview-photo-wrap');
-      const photoImg = document.getElementById('preview-photo-img');
-      if (currentPhotoBase64) {
-        photoImg.src = currentPhotoBase64;
-        photoWrap.classList.remove('hidden');
-      } else {
-        photoWrap.classList.add('hidden');
-      }
-
-      const hintWrap = document.getElementById('preview-hint-wrap');
-      const hintText = document.getElementById('preview-hint-text');
-      if (hint) {
-        hintText.textContent = hint;
-        hintWrap.classList.remove('hidden');
-      } else {
-        hintWrap.classList.add('hidden');
-      }
-
-      document.getElementById('preview-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function finalizeAndSendNote() {
-      if (!pendingNotePayload) return;
-
-      const existing = messages.find(m => m.senderReal === pendingNotePayload.senderReal);
-      if (existing) {
-        closePreviewModal();
-        showToast("Mission locked: You have already submitted your letter!");
-        displaySenderFormOrLock(pendingNotePayload.senderReal);
-        return;
-      }
-
-      const newNote = {
-        id: 'msg-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
-        senderReal: pendingNotePayload.senderReal,
-        recipient: pendingNotePayload.recipient,
-        senderAlias: pendingNotePayload.senderAlias,
-        message: pendingNotePayload.message,
-        hint: pendingNotePayload.hint,
-        photo: pendingNotePayload.photo,
-        sticker: pendingNotePayload.sticker,
-        reactions: {},
-        timestamp: Date.now(),
-        opened: false,
-        openedAt: null
-      };
-
-      messages.unshift(newNote);
-      saveMessages();
-
-      closePreviewModal();
-      fireCelebrationConfetti();
-
-      document.getElementById('modal-subtext').textContent = `Your letter for ${newNote.recipient} has been sealed and placed in their secret box!`;
-      const modal = document.getElementById('success-modal');
-      const modalCard = document.getElementById('modal-card');
-      modal.classList.remove('hidden');
-      setTimeout(() => {
-        modalCard.classList.remove('scale-95');
-        modalCard.classList.add('scale-100');
-      }, 10);
-
-      displaySenderFormOrLock(newNote.senderReal);
-      syncInboxView();
-      renderRadarView();
-    }
-
-    // ==========================================
-    // LETTER CARD RENDERER
-    // ==========================================
-    function renderLetterCard(msg) {
-      const timeAgo = formatTimeAgo(msg.timestamp);
-      const isOpened = msg.opened;
-      const reactionKeys = ['❤️', '🥹', '😂', '🕵️'];
-
-      return `
-        <div id="card-${msg.id}" class="bg-palette-lightvanilla/95 backdrop-blur-md rounded-3xl p-5 border ${isOpened ? 'border-palette-mint/80 shadow-md' : 'border-palette-coral shadow-xl ring-2 ring-palette-coral/30'} transition-all duration-300">
-          
-          <div class="flex items-center justify-between pb-3 border-b border-palette-mint/30">
-            <div class="flex items-center gap-2">
-              <span class="text-xl">${msg.sticker || '💌'}</span>
-              <div>
-                <p class="text-xs font-bold text-palette-darkteal">${escapeHtml(msg.senderAlias)}</p>
-                <p class="text-[10px] text-palette-teal font-semibold">${timeAgo}</p>
-              </div>
-            </div>
-            
-            <button 
-              type="button" 
-              onclick="toggleOpenMessage('${msg.id}')"
-              class="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 transition ${isOpened ? 'bg-palette-mint/30 text-palette-darkteal' : 'bg-palette-coral text-white shadow-sm hover:bg-[#e05846]'}"
-            >
-              <span>${isOpened ? 'Fold Letter' : 'Tap to Open 🪽'}</span>
-              <i data-lucide="${isOpened ? 'chevron-up' : 'sparkle'}" class="w-3 h-3"></i>
-            </button>
-          </div>
-
-          <div id="content-${msg.id}" class="${isOpened ? '' : 'hidden'} pt-4 space-y-3.5">
-            ${msg.photo ? `
-              <div class="rounded-2xl overflow-hidden border border-palette-mint bg-white max-h-56 flex items-center justify-center">
-                <img src="${msg.photo}" alt="Attached Memory" class="w-full object-cover rounded-xl max-h-56">
-              </div>
-            ` : ''}
-
-            <div class="p-4 bg-white rounded-2xl border border-palette-mint/40 text-palette-darkteal text-sm leading-relaxed whitespace-pre-wrap font-serif shadow-inner">
-              "${escapeHtml(msg.message)}"
-            </div>
-
-            ${msg.hint ? `
-              <div class="flex items-start gap-2 bg-palette-cream/70 border border-palette-cream rounded-xl p-2.5 text-xs text-palette-darkteal">
-                <span class="text-sm">🔍</span>
-                <div>
-                  <span class="font-bold">Angel Clue: </span>
-                  <span class="text-palette-teal font-semibold">${escapeHtml(msg.hint)}</span>
-                </div>
-              </div>
-            ` : ''}
-
-            <div class="pt-2 flex items-center justify-between">
-              <span class="text-[11px] text-palette-darkteal/80 font-bold">React to Notify Angel:</span>
-              <div class="flex items-center gap-1.5">
-                ${reactionKeys.map(emoji => {
-                  const count = (msg.reactions && msg.reactions[emoji]) || 0;
-                  return `
-                    <button 
-                      type="button" 
-                      onclick="addReaction('${msg.id}', '${emoji}')" 
-                      class="px-2 py-1 rounded-xl text-xs bg-white hover:bg-palette-cream active:scale-95 transition flex items-center gap-1 border border-palette-teal/30 shadow-sm"
-                    >
-                      <span>${emoji}</span>
-                      ${count > 0 ? `<span class="text-[10px] font-bold text-palette-coral">${count}</span>` : ''}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          </div>
-
-          ${!isOpened ? `
-            <div id="teaser-${msg.id}" class="pt-4 pb-1 text-center cursor-pointer" onclick="toggleOpenMessage('${msg.id}')">
-              <p class="text-xs text-palette-darkteal font-bold bg-palette-cream/70 py-2.5 px-3 rounded-2xl border border-palette-mint flex items-center justify-center gap-2">
-                <span>💌 Sealed with Angel Wax. Tap to open!</span>
-              </p>
-            </div>
-          ` : ''}
-
-        </div>
-      `;
-    }
-
-    function toggleOpenMessage(id) {
-      const msg = messages.find(m => m.id === id);
-      if (!msg) return;
-
-      const wasClosed = !msg.opened;
-      msg.opened = !msg.opened;
-
-      if (wasClosed) {
-        msg.openedAt = Date.now();
-        triggerNotificationForSender(
-          msg.senderReal,
-          "Letter Opened! 💌",
-          `${msg.recipient} just unsealed and read your anonymous letter!`
-        );
-
-        confetti({
-          particleCount: 30,
-          spread: 50,
-          origin: { y: 0.7 },
-          colors: ['#f96e5b', '#79c9c5', '#3f9aae', '#ffe2af']
-        });
-      }
-
-      saveMessages();
-      syncInboxView();
-      renderRadarView();
-    }
-
-    function addReaction(msgId, emoji) {
-      const msg = messages.find(m => m.id === msgId);
-      if (!msg) return;
-
-      if (!msg.reactions) msg.reactions = {};
-      msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
-
-      saveMessages();
-
-      triggerNotificationForSender(
-        msg.senderReal,
-        `New Reaction ${emoji}!`,
-        `${msg.recipient} reacted with ${emoji} to your anonymous letter!`
-      );
-
-      confetti({
-        particleCount: 20,
-        spread: 40,
-        origin: { y: 0.8 },
-        colors: ['#f96e5b', '#ffe2af']
-      });
-
-      syncInboxView();
-      renderRadarView();
-      showToast(`Reacted with ${emoji}! Your Angel was notified 🪽`);
-    }
-
-    // ==========================================
-    // UI NAVIGATION & HELPERS
-    // ==========================================
-    function switchTab(tab) {
-      const sendView = document.getElementById('view-send');
-      const inboxView = document.getElementById('view-inbox');
-      const radarView = document.getElementById('view-radar');
-
-      const tabSendBtn = document.getElementById('tab-send-btn');
-      const tabInboxBtn = document.getElementById('tab-inbox-btn');
-      const tabRadarBtn = document.getElementById('tab-radar-btn');
-
-      sendView.classList.add('hidden');
-      inboxView.classList.add('hidden');
-      radarView.classList.add('hidden');
-
-      tabSendBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40";
-      tabInboxBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40";
-      tabRadarBtn.className = "relative flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40";
-
-      if (tab === 'send') {
-        sendView.classList.remove('hidden');
-        tabSendBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 bg-palette-teal text-white shadow-sm";
-      } else if (tab === 'inbox') {
-        inboxView.classList.remove('hidden');
-        tabInboxBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 bg-palette-teal text-white shadow-sm";
-        syncInboxView();
-      } else if (tab === 'radar') {
-        radarView.classList.remove('hidden');
-        tabRadarBtn.className = "relative flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 bg-palette-teal text-white shadow-sm";
-        renderRadarView();
-      }
-
-      lucide.createIcons();
-    }
-
-    function closeAllDropdowns() {
-      const sm = document.getElementById('sender-dropdown-menu');
-      const cm = document.getElementById('claim-dropdown-menu');
-      if (sm) sm.classList.add('hidden');
-      if (cm) cm.classList.add('hidden');
-    }
-
-    document.addEventListener('click', function(e) {
-      if (!e.target.closest('#sender-dropdown-trigger') && !e.target.closest('#sender-dropdown-menu')) {
-        const sm = document.getElementById('sender-dropdown-menu');
-        if (sm) sm.classList.add('hidden');
-      }
-      if (!e.target.closest('#claim-dropdown-trigger') && !e.target.closest('#claim-dropdown-menu')) {
-        const cm = document.getElementById('claim-dropdown-menu');
-        if (cm) cm.classList.add('hidden');
-      }
+<script>
+  // ==========================================
+  // 1. SUPABASE CONFIGURATION
+  // ==========================================
+
+  const SUPABASE_URL = "https://qlouvuioxzfxnkrfohdm.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SC4AiCF7TRHbQJ-xxWWWdw_aNlUyh3D";
+
+  const { createClient } = supabase;
+
+  const db = createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  let participants = [];
+  let events = [];
+  let assignments = [];
+  let messages = [];
+
+  // ==========================================
+  // 2. MESSAGE HELPER
+  // ==========================================
+
+  function showMessage(message, isError = false) {
+    const el = document.getElementById("dashboard-message");
+
+    el.textContent = message;
+    el.className = isError
+      ? "text-center text-sm font-bold text-red-600"
+      : "text-center text-sm font-bold text-green-700";
+  }
+
+  // ==========================================
+  // 3. ADMIN LOGIN
+  // ==========================================
+
+  document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
     });
 
-    const ALIAS_LIST = [
-      'Your Guardian Angel 🪽',
-      'The Whispering Breeze 🍃',
-      'Secret Well-Wisher 🌟',
-      'Desk Neighbor 🕊️',
-      'Coffee & Kindness ☕',
-      'The Mystery Messenger 💌'
-    ];
-
-    function randomizeAlias() {
-      const aliasInput = document.getElementById('sender-alias');
-      const filtered = ALIAS_LIST.filter(a => a !== aliasInput.value);
-      aliasInput.value = filtered[Math.floor(Math.random() * filtered.length)];
+    if (error) {
+      document.getElementById("login-error").textContent = error.message;
+      return;
     }
 
-    function updateCharCount(el) {
-      document.getElementById('char-counter').textContent = `${el.value.length}/600`;
+    await checkAdminAccess();
+  });
+
+  async function checkAdminAccess() {
+    const { data: { session } } = await db.auth.getSession();
+
+    if (!session) {
+      showLogin();
+      return;
     }
 
-    function handlePhotoUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+    const { data, error } = await callAdmin("get_admin_data");
 
-      if (file.size > 2.5 * 1024 * 1024) {
-        showToast("Photo should be under 2.5MB");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        currentPhotoBase64 = evt.target.result;
-        currentSticker = null;
-        displayAttachmentPreview(currentPhotoBase64, null);
-      };
-      reader.readAsDataURL(file);
+    if (error || !data?.success) {
+      await db.auth.signOut();
+      document.getElementById("login-error").textContent =
+        error?.message || data?.error || "Admin access denied.";
+      showLogin();
+      return;
     }
 
-    function selectPresetSticker(emoji) {
-      currentSticker = emoji;
-      currentPhotoBase64 = null;
-      document.getElementById('photo-upload').value = '';
-      displayAttachmentPreview(null, emoji);
+    document.getElementById("login-section").classList.add("hidden");
+    document.getElementById("dashboard-section").classList.remove("hidden");
+    document.getElementById("logout-btn").classList.remove("hidden");
+
+    renderDashboard(data);
+    await loadMessages();
+  }
+
+  function showLogin() {
+    document.getElementById("login-section").classList.remove("hidden");
+    document.getElementById("dashboard-section").classList.add("hidden");
+    document.getElementById("logout-btn").classList.add("hidden");
+  }
+
+  async function logout() {
+    await db.auth.signOut();
+    showLogin();
+  }
+
+  // ==========================================
+  // 4. CALL ADMIN EDGE FUNCTION
+  // ==========================================
+
+  async function callAdmin(action, extra = {}) {
+    return await db.functions.invoke("admin-manage", {
+      body: { action, ...extra }
+    });
+  }
+
+  // ==========================================
+  // 5. LOAD DASHBOARD DATA
+  // ==========================================
+
+  function renderDashboard(data) {
+    participants = data.participants || [];
+    events = data.events || [];
+    assignments = data.assignments || [];
+
+    renderParticipants();
+    renderEvents();
+    renderAssignments();
+    updateStatistics();
+    updateDropdowns();
+  }
+
+  async function refreshDashboard() {
+    const { data, error } = await callAdmin("get_admin_data");
+
+    if (error || !data?.success) {
+      showMessage(error?.message || data?.error || "Could not load dashboard.", true);
+      return;
     }
 
-    function displayAttachmentPreview(imgUrl, stickerEmoji) {
-      const wrap = document.getElementById('photo-preview-wrap');
-      const img = document.getElementById('photo-preview-img');
-      const stickerText = document.getElementById('sticker-preview-text');
-      const clearBtn = document.getElementById('clear-photo-btn');
-      const labelText = document.getElementById('upload-label-text');
+    renderDashboard(data);
+    await loadMessages();
+  }
 
-      wrap.classList.remove('hidden');
-      clearBtn.classList.remove('hidden');
+  function updateStatistics() {
+    document.getElementById("participant-count").textContent =
+      participants.filter(p => p.role === "participant").length;
 
-      if (imgUrl) {
-        img.src = imgUrl;
-        img.classList.remove('hidden');
-        stickerText.classList.add('hidden');
-        labelText.textContent = "Photo Attached ✓";
-      } else if (stickerEmoji) {
-        stickerText.textContent = stickerEmoji;
-        stickerText.classList.remove('hidden');
-        img.classList.add('hidden');
-        labelText.textContent = "Sticker Selected ✓";
-      }
+    document.getElementById("event-count").textContent = events.length;
+    document.getElementById("assignment-count").textContent = assignments.length;
+  }
+
+  // ==========================================
+  // 6. PARTICIPANTS
+  // ==========================================
+
+  document.getElementById("participant-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const displayName = document.getElementById("participant-name").value.trim();
+    const loginName = document.getElementById("participant-login").value.trim().toLowerCase();
+    const pin = document.getElementById("participant-pin").value;
+
+    const { data, error } = await callAdmin("create_participant", {
+      displayName,
+      loginName,
+      pin
+    });
+
+    if (error || !data?.success) {
+      showMessage(error?.message || data?.error || "Could not add participant.", true);
+      return;
     }
 
-    function clearPhoto() {
-      currentPhotoBase64 = null;
-      currentSticker = null;
-      document.getElementById('photo-upload').value = '';
-      document.getElementById('photo-preview-wrap').classList.add('hidden');
-      document.getElementById('clear-photo-btn').classList.add('hidden');
-      document.getElementById('upload-label-text').textContent = "Attach Custom Photo";
+    e.target.reset();
+    showMessage("Participant added successfully!");
+    await refreshDashboard();
+  });
+
+  function renderParticipants() {
+    const container = document.getElementById("participants-list");
+
+    const people = participants.filter(p => p.role === "participant");
+
+    if (!people.length) {
+      container.innerHTML = `
+        <tr><td colspan="4" class="py-5 text-center text-gray-400">
+          No participants yet.
+        </td></tr>`;
+      return;
     }
 
-    function closeSuccessModal() {
-      document.getElementById('success-modal').classList.add('hidden');
+    container.innerHTML = people.map(p => `
+      <tr class="border-b border-palette-mint/40">
+        <td class="py-3 font-bold">${escapeHtml(p.display_name)}</td>
+        <td>${escapeHtml(p.login_name)}</td>
+        <td>
+          <span class="${p.is_active ? 'text-green-700' : 'text-red-600'} font-bold text-xs">
+            ${p.is_active ? 'Active' : 'Inactive'}
+          </span>
+        </td>
+        <td>
+          <button onclick="toggleParticipant('${p.id}', ${p.is_active})"
+            class="text-palette-teal underline text-xs font-bold">
+            ${p.is_active ? 'Deactivate' : 'Activate'}
+          </button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function toggleParticipant(id, currentStatus) {
+    const { data, error } = await callAdmin("update_participant", {
+      participantId: id,
+      isActive: !currentStatus
+    });
+
+    if (error || !data?.success) {
+      showMessage(error?.message || data?.error || "Update failed.", true);
+      return;
     }
 
-    function formatTimeAgo(timestamp) {
-      if (!timestamp) return 'A moment ago';
-      const seconds = Math.floor((Date.now() - timestamp) / 1000);
-      if (seconds < 60) return 'Just now';
-      const minutes = Math.floor(seconds / 60);
-      if (minutes < 60) return `${minutes}m ago`;
-      const hours = Math.floor(minutes / 60);
-      if (hours < 24) return `${hours}h ago`;
-      const days = Math.floor(hours / 24);
-      return `${days}d ago`;
+    showMessage("Participant status updated.");
+    await refreshDashboard();
+  }
+
+  // ==========================================
+  // 7. EVENTS
+  // ==========================================
+
+  document.getElementById("event-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const title = document.getElementById("event-title").value.trim();
+    const description = document.getElementById("event-description").value.trim();
+
+    const { data, error } = await callAdmin("create_event", {
+      title,
+      description
+    });
+
+    if (error || !data?.success) {
+      showMessage(error?.message || data?.error || "Could not create event.", true);
+      return;
     }
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    e.target.reset();
+    showMessage("Event created successfully!");
+    await refreshDashboard();
+  });
+
+  function renderEvents() {
+    const container = document.getElementById("events-list");
+
+    if (!events.length) {
+      container.innerHTML = `<p class="text-sm text-gray-400">No events created yet.</p>`;
+      return;
     }
 
-    function fireCelebrationConfetti() {
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.6 },
-        colors: ['#f96e5b', '#79c9c5', '#3f9aae', '#ffe2af']
-      });
+    container.innerHTML = events.map(event => `
+      <div class="bg-white p-4 rounded-xl border border-palette-mint flex justify-between items-center gap-3">
+        <div>
+          <p class="font-bold">${escapeHtml(event.title)}</p>
+          <p class="text-xs text-gray-500">${escapeHtml(event.description || "No description")}</p>
+          <p class="text-xs mt-1 ${event.is_active ? 'text-green-700' : 'text-red-600'}">
+            ${event.is_active ? 'Active' : 'Inactive'}
+          </p>
+        </div>
+
+        <button onclick="toggleEvent('${event.id}', ${event.is_active})"
+          class="text-xs font-bold underline text-palette-teal">
+          ${event.is_active ? 'Deactivate' : 'Activate'}
+        </button>
+      </div>
+    `).join("");
+  }
+
+  async function toggleEvent(id, currentStatus) {
+    const { data, error } = await callAdmin("update_event", {
+      eventId: id,
+      isActive: !currentStatus
+    });
+
+    if (error || !data?.success) {
+      showMessage(error?.message || data?.error || "Update failed.", true);
+      return;
     }
 
-    function showToast(message) {
-      const toast = document.createElement('div');
-      toast.className = 'fixed bottom-20 left-1/2 -translate-x-1/2 bg-palette-darkteal text-white text-xs px-4 py-2.5 rounded-full shadow-2xl z-50 transition-all duration-300 pointer-events-none flex items-center gap-2 border border-palette-mint/40 font-semibold';
-      toast.innerHTML = `<span>🪽</span><span>${escapeHtml(message)}</span>`;
-      document.body.appendChild(toast);
+    showMessage("Event status updated.");
+    await refreshDashboard();
+  }
 
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translate(-50%, 10px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 2200);
+  // ==========================================
+  // 8. ASSIGNMENTS
+  // ==========================================
+
+  function updateDropdowns() {
+    const activePeople = participants.filter(
+      p => p.role === "participant" && p.is_active
+    );
+
+    const activeEvents = events.filter(e => e.is_active);
+
+    document.getElementById("assignment-event").innerHTML =
+      `<option value="">Select event</option>` +
+      activeEvents.map(e =>
+        `<option value="${e.id}">${escapeHtml(e.title)}</option>`
+      ).join("");
+
+    const options = activePeople.map(p =>
+      `<option value="${p.id}">${escapeHtml(p.display_name)}</option>`
+    ).join("");
+
+    document.getElementById("assignment-guardian").innerHTML =
+      `<option value="">Select Guardian Angel</option>${options}`;
+
+    document.getElementById("assignment-recipient").innerHTML =
+      `<option value="">Select recipient</option>${options}`;
+  }
+
+  document.getElementById("assignment-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const eventId = document.getElementById("assignment-event").value;
+    const guardianId = document.getElementById("assignment-guardian").value;
+    const recipientId = document.getElementById("assignment-recipient").value;
+
+    const { data, error } = await callAdmin("assign_recipient", {
+      eventId,
+      guardianId,
+      recipientId
+    });
+
+    if (error || !data?.success) {
+      showMessage(error?.message || data?.error || "Assignment failed.", true);
+      return;
     }
 
-    window.onload = function() {
-      loadInitialState();
-      lucide.createIcons();
-    };
-  </script>
+    e.target.reset();
+    showMessage("Recipient assigned successfully!");
+    await refreshDashboard();
+  });
+
+  function renderAssignments() {
+    const container = document.getElementById("assignments-list");
+
+    if (!assignments.length) {
+      container.innerHTML = `<p class="text-sm text-gray-400">No assignments yet.</p>`;
+      return;
+    }
+
+    container.innerHTML = assignments.map(a => {
+      const guardian = participants.find(p => p.id === a.guardian_id);
+      const recipient = participants.find(p => p.id === a.recipient_id);
+      const event = events.find(e => e.id === a.event_id);
+
+      return `
+        <div class="bg-white p-4 rounded-xl border border-palette-mint text-sm">
+          <p class="font-bold">
+            ${escapeHtml(guardian?.display_name || "Unknown")}
+            <span class="text-palette-coral">→</span>
+            ${escapeHtml(recipient?.display_name || "Unknown")}
+          </p>
+          <p class="text-xs text-gray-500 mt-1">
+            Event: ${escapeHtml(event?.title || "Unknown")}
+          </p>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ==========================================
+  // 8b. MESSAGES (what participants sent)
+  // ==========================================
+
+  async function loadMessages() {
+    const { data, error } = await callAdmin("get_messages");
+    if (error || !data?.success) {
+      showMessage(error?.message || data?.error || "Could not load messages.", true);
+      return;
+    }
+    messages = data.messages || [];
+    renderMessages();
+  }
+
+  function renderMessages() {
+    const box = document.getElementById("messages-list");
+    const q = (document.getElementById("message-search")?.value || "").toLowerCase().trim();
+    const name = id => participants.find(p => p.id === id)?.display_name || "Unknown";
+
+    const rows = messages.filter(m =>
+      !q || [name(m.sender_id), name(m.recipient_id), m.sender_alias, m.body]
+        .some(v => String(v || "").toLowerCase().includes(q)));
+
+    document.getElementById("message-count").textContent = `(${messages.length})`;
+    if (!rows.length) {
+      box.innerHTML = `<p class="text-sm text-gray-400">${messages.length ? "No matches." : "No letters sent yet."}</p>`;
+      return;
+    }
+
+    box.innerHTML = rows.map(m => {
+      const ev = events.find(e => e.id === m.event_id);
+      const react = Object.entries(m.reactions || {}).map(([e, c]) => `${e} ${c}`).join("  ");
+      const photo = m.photo && m.photo.startsWith("data:image/")
+        ? `<img src="${m.photo}" class="mt-3 max-h-48 rounded-xl border border-palette-mint" alt="Attached photo">` : "";
+      return `
+        <div class="bg-white p-4 rounded-xl border border-palette-mint text-sm">
+          <div class="flex flex-wrap justify-between gap-2">
+            <p class="font-bold">${escapeHtml(name(m.sender_id))}
+              <span class="text-palette-coral">→</span> ${escapeHtml(name(m.recipient_id))}</p>
+            <p class="text-xs text-gray-500">${new Date(m.created_at).toLocaleString()}</p>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">
+            Event: ${ev ? "Event: " + escapeHtml(ev.title) + " · " : ""}Seen as: ${escapeHtml(m.sticker || "")} ${escapeHtml(m.sender_alias)}
+          </p>
+          <p class="mt-3 whitespace-pre-wrap font-serif">${escapeHtml(m.body)}</p>
+          ${m.hint ? `<p class="mt-2 text-xs text-palette-teal font-bold">🔍 Clue: ${escapeHtml(m.hint)}</p>` : ""}
+          ${photo}
+          <p class="mt-3 text-xs ${m.opened_at ? "text-green-700" : "text-gray-400"} font-bold">
+            ${m.opened_at ? "✓ Opened " + new Date(m.opened_at).toLocaleString() : "⏳ Not opened yet"}
+            ${react ? " · " + react : ""}
+          </p>
+        </div>`;
+    }).join("");
+  }
+
+  // ==========================================
+  // 9. HTML ESCAPING
+  // ==========================================
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  // ==========================================
+  // 10. INITIALISE
+  // ==========================================
+
+  async function init() {
+    const { data: { session } } = await db.auth.getSession();
+
+    if (session) {
+      await checkAdminAccess();
+    }
+
+    db.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") showLogin();
+    });
+  }
+
+  init();
+</script>
+
 </body>
 </html>

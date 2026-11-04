@@ -1,0 +1,524 @@
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Guardian Angel • Secret Letters & Missions</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            palette: {
+              mint: '#79c9c5',
+              teal: '#3f9aae',
+              cream: '#ffe2af',
+              coral: '#f96e5b',
+              darkteal: '#133e46',
+              deepbg: '#0e2b31',
+              lightvanilla: '#fff9ed'
+            }
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(135% 120% at 50% 0%, #fff9ed 0%, #ffe2af 35%, #79c9c5 75%, #3f9aae 100%);
+      min-height: 100vh;
+      color: #133e46;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif {
+      font-family: 'Playfair Display', serif;
+    }
+    .custom-shadow {
+      box-shadow: 0 16px 36px -8px rgba(19, 62, 70, 0.16), 0 4px 12px -2px rgba(63, 154, 174, 0.18);
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+    .animate-float {
+      animation: gentleFloat 5s ease-in-out infinite;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="selection:bg-[#ffe2af] selection:text-[#133e46]">
+
+  <!-- Floating Ambient Elements -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40">
+    <div class="absolute top-10 left-6 text-2xl animate-float">🪽</div>
+    <div class="absolute top-36 right-6 text-3xl animate-float" style="animation-delay: 1.5s;">✨</div>
+    <div class="absolute bottom-32 left-6 text-2xl animate-float" style="animation-delay: 2.3s;">💌</div>
+    <div class="absolute top-2/3 right-8 text-xl animate-float" style="animation-delay: 0.8s;">🕊️</div>
+    <div class="absolute bottom-1/4 left-1/3 text-lg animate-float" style="animation-delay: 3.2s;">🌟</div>
+  </div>
+
+  <!-- Notification Banner Toast -->
+  <div id="angel-notification-toast" class="fixed top-3 left-4 right-4 max-w-md mx-auto z-50 transform -translate-y-24 transition-all duration-300 hidden">
+    <div class="bg-palette-darkteal text-white p-3.5 rounded-2xl shadow-2xl border border-palette-mint/30 flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl bg-palette-coral flex items-center justify-center text-lg shrink-0 shadow-md">
+        🎉
+      </div>
+      <div class="flex-1 text-xs">
+        <p class="font-bold text-palette-cream text-xs flex items-center justify-between">
+          <span id="toast-notify-title">Reaction Received!</span>
+          <span class="text-[10px] text-palette-mint font-normal">Just now</span>
+        </p>
+        <p id="toast-notify-body" class="text-white/90 mt-0.5 leading-snug">
+          Your mortal loved your letter!
+        </p>
+      </div>
+      <button onclick="hideNotificationToast()" class="text-white/60 hover:text-white p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="relative z-10 max-w-md mx-auto min-h-screen flex flex-col justify-between p-4 pb-8">
+
+    <!-- Header Section -->
+    <header class="text-center pt-2 pb-2">
+      <div class="flex items-center justify-center mb-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fff9ed]/90 border border-palette-mint/70 text-palette-darkteal text-[11px] font-bold shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-palette-coral animate-ping"></span>
+          <span>Guardian Angel Game</span>
+        </span>
+      </div>
+
+      <h1 class="text-3xl font-serif font-bold text-palette-darkteal tracking-tight flex items-center justify-center gap-2">
+        Guardian Angel
+      </h1>
+      <p class="text-palette-darkteal/80 text-xs mt-1">Unlock your secret assignment, send letters anonymously & track reactions!</p>
+    </header>
+
+    <!-- 3-Way Navigation Tabs -->
+    <div class="bg-palette-lightvanilla/90 backdrop-blur-md p-1.5 rounded-2xl border border-palette-mint/80 shadow-sm flex items-center mb-4 gap-1">
+      <button 
+        id="tab-send-btn" 
+        onclick="switchTab('send')" 
+        class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1 bg-palette-teal text-white shadow-sm"
+      >
+        <i data-lucide="feather" class="w-3.5 h-3.5"></i>
+        <span>Write</span>
+      </button>
+
+      <button 
+        id="tab-inbox-btn" 
+        onclick="switchTab('inbox')" 
+        class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40"
+      >
+        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        <span>My Box</span>
+      </button>
+
+      <button 
+        id="tab-radar-btn" 
+        onclick="switchTab('radar')" 
+        class="relative flex-1 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40"
+      >
+        <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+        <span>Angel Radar</span>
+        <span id="nav-reaction-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-palette-coral text-white rounded-full text-[9px] font-black flex items-center justify-center ring-2 ring-white">
+          !
+        </span>
+      </button>
+    </div>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main>
+      
+      <!-- ================= VIEW 1: WRITE A LETTER (PIN-PROTECTED) ================= -->
+      <section id="view-send" class="space-y-4">
+        <div class="bg-palette-lightvanilla/95 backdrop-blur-md rounded-3xl p-5 border border-palette-mint/80 custom-shadow relative">
+          
+          <!-- SENDER SELECTOR (ALWAYS VISIBLE) -->
+          <div class="relative mb-4">
+            <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5 flex items-center justify-between">
+              <span>Who are you? *</span>
+              <span class="text-[10px] font-bold text-palette-teal">PIN Protected</span>
+            </label>
+
+            <!-- Trigger -->
+            <div 
+              id="sender-dropdown-trigger" 
+              onclick="toggleSenderDropdown()" 
+              class="w-full bg-white border border-palette-teal/40 hover:border-palette-teal focus:border-palette-teal rounded-2xl py-3 px-4 text-sm text-palette-darkteal flex items-center justify-between cursor-pointer transition select-none shadow-sm"
+            >
+              <div class="flex items-center gap-2.5 overflow-hidden">
+                <span id="sender-selected-icon" class="text-base">🪽</span>
+                <span id="sender-selected-name" class="font-medium text-stone-400">Select your name</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-palette-teal shrink-0"></i>
+            </div>
+
+            <!-- Menu -->
+            <div 
+              id="sender-dropdown-menu" 
+              class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-white border border-palette-teal/40 rounded-2xl shadow-xl p-2.5 space-y-2"
+            >
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-palette-teal absolute left-3 top-2.5"></i>
+                <input 
+                  type="text" 
+                  id="sender-search-input" 
+                  oninput="filterSenderOptions(this.value)" 
+                  placeholder="Search your name..." 
+                  class="w-full bg-[#fff9ed] border border-palette-teal/30 focus:border-palette-teal rounded-xl py-2 pl-9 pr-3 text-xs text-palette-darkteal outline-none"
+                >
+              </div>
+              <div id="sender-dropdown-list" class="max-h-44 overflow-y-auto space-y-1 no-scrollbar text-xs">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+            <input type="hidden" id="real-sender-name" required>
+          </div>
+
+          <!-- PIN AUTHENTICATION CARD (APPEARS WHEN SENDER IS SELECTED) -->
+          <div id="sender-pin-gate" class="hidden bg-palette-cream/80 border border-palette-mint rounded-2xl p-4 text-center space-y-3 mb-4 shadow-sm">
+            <div class="w-10 h-10 rounded-full bg-palette-teal text-white flex items-center justify-center mx-auto text-base shadow-sm">
+              <i data-lucide="key-round" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-palette-darkteal text-xs uppercase tracking-wide">Enter Your 4-Digit PIN</h4>
+              <p class="text-[11px] text-palette-darkteal/80 mt-0.5">
+                To prevent snooping, enter your secret PIN to unlock your assigned receiver.
+              </p>
+            </div>
+            <div class="flex justify-center gap-2">
+              <input 
+                type="password" 
+                id="sender-pin-input" 
+                maxlength="4" 
+                inputmode="numeric" 
+                pattern="[0-9]*" 
+                placeholder="••••" 
+                class="w-32 bg-white border border-palette-teal/50 focus:border-palette-teal rounded-xl py-2 px-3 text-center text-base tracking-widest font-mono text-palette-darkteal outline-none shadow-inner"
+                onkeyup="if(event.key === 'Enter') verifySenderPIN()"
+              >
+              <button 
+                type="button" 
+                onclick="verifySenderPIN()" 
+                class="bg-palette-teal hover:bg-palette-darkteal text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm"
+              >
+                Unlock
+              </button>
+            </div>
+            <p id="sender-pin-error" class="hidden text-[10px] font-bold text-palette-coral">
+              Incorrect PIN. Please try again!
+            </p>
+          </div>
+
+          <!-- MISSION COMPLETED / LETTER ALREADY SENT LOCK CARD -->
+          <div id="already-sent-lockbox" class="hidden space-y-4">
+            <div class="bg-palette-cream/80 border border-palette-mint rounded-2xl p-4 text-center space-y-2 shadow-sm">
+              <div class="w-12 h-12 bg-palette-coral text-white rounded-full flex items-center justify-center mx-auto text-xl shadow-sm">
+                ✓
+              </div>
+              <h4 class="font-serif font-bold text-palette-darkteal text-base">Your Angel Mission is Complete!</h4>
+              <p class="text-xs text-palette-darkteal/90 leading-relaxed max-w-xs mx-auto" id="already-sent-message-notice">
+                You have already sealed and sent your letter.
+              </p>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-palette-teal text-white px-3 py-1 rounded-full shadow-sm">
+                1 Letter Limit Enforced
+              </span>
+            </div>
+
+            <!-- Sent letter summary card -->
+            <div class="bg-white rounded-2xl p-4 border border-palette-mint/70 space-y-3 shadow-sm">
+              <div class="flex items-center justify-between border-b border-palette-mint/30 pb-2">
+                <div class="flex items-center gap-2">
+                  <span id="locked-sent-sticker" class="text-xl">💌</span>
+                  <div>
+                    <p class="text-xs font-bold text-palette-darkteal" id="locked-sent-alias">Your Disguise</p>
+                    <p class="text-[10px] text-palette-teal font-semibold" id="locked-sent-time">Sent</p>
+                  </div>
+                </div>
+                <span id="locked-sent-status" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-palette-cream text-palette-darkteal border border-palette-mint">
+                  Delivered
+                </span>
+              </div>
+
+              <div id="locked-sent-photo-wrap" class="hidden rounded-xl overflow-hidden border border-palette-mint bg-palette-lightvanilla max-h-44 flex items-center justify-center">
+                <img id="locked-sent-photo" src="" alt="Sent memory" class="w-full object-cover max-h-44">
+              </div>
+
+              <div class="p-3 bg-[#fffdf9] rounded-xl border border-palette-mint/30 text-palette-darkteal text-xs font-serif leading-relaxed italic" id="locked-sent-body">
+              </div>
+
+              <div id="locked-sent-hint-wrap" class="hidden bg-palette-cream/60 rounded-xl p-2.5 text-xs text-palette-darkteal flex items-start gap-1.5 border border-palette-cream">
+                <span class="text-xs">🔍</span>
+                <span class="font-semibold text-palette-teal" id="locked-sent-hint"></span>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between border-t border-palette-mint/30">
+                <span class="text-[11px] font-bold text-palette-darkteal">Recipient Reactions:</span>
+                <span id="locked-sent-reactions" class="text-xs font-bold text-palette-coral">None yet</span>
+              </div>
+            </div>
+
+            <button 
+              type="button" 
+              onclick="switchTab('radar')" 
+              class="w-full py-3 rounded-2xl bg-palette-teal hover:bg-palette-darkteal text-white font-bold text-xs uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-1.5"
+            >
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span>View In Angel Radar</span>
+            </button>
+          </div>
+
+          <!-- SEND FORM (HIDDEN UNTIL SENDER ENTERS CORRECT PIN) -->
+          <form id="angel-form" onsubmit="handleOpenPreview(event)" class="space-y-4 hidden">
+
+            <!-- 2. AUTOMATIC ASSIGNED RECIPIENT DISPLAY -->
+            <div id="recipient-auto-box" class="p-3.5 rounded-2xl bg-palette-cream/70 border border-palette-cream transition-all duration-300">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-palette-coral text-white flex items-center justify-center text-lg shadow-sm font-bold">
+                    🎯
+                  </div>
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-palette-darkteal block">Your Assigned Receiver:</span>
+                    <span id="auto-recipient-name" class="font-serif font-bold text-palette-darkteal text-base">••••••••</span>
+                  </div>
+                </div>
+                <span id="assignment-status-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-palette-teal text-white shadow-sm">
+                  Verified ✓
+                </span>
+              </div>
+              <input type="hidden" id="auto-recipient-val" required>
+            </div>
+
+            <!-- 3. CUSTOMIZE DISGUISED IDENTITY -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5 flex items-center justify-between">
+                <span>Disguise Codename (What your receiver sees)</span>
+                <span class="text-[10px] text-palette-teal font-semibold">Keeps you 100% secret</span>
+              </label>
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="sender-alias" 
+                  value="Your Guardian Angel 🪽" 
+                  placeholder="e.g. The Desk Fairy, Secret Well-Wisher, Coffee Addict" 
+                  class="w-full bg-white border border-palette-teal/40 focus:border-palette-teal focus:ring-1 focus:ring-palette-teal rounded-2xl py-3 pl-4 pr-11 text-sm text-palette-darkteal outline-none transition shadow-sm font-medium"
+                >
+                <button 
+                  type="button" 
+                  onclick="randomizeAlias()" 
+                  title="Randomize Disguise" 
+                  class="absolute right-2.5 top-2.5 text-palette-coral hover:scale-110 p-1 rounded-lg transition"
+                >
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4. SECRET MESSAGE -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal">
+                  Your Anonymous Letter *
+                </label>
+                <span id="char-counter" class="text-[11px] text-palette-darkteal/60 font-semibold">0/600</span>
+              </div>
+              <textarea 
+                id="secret-message" 
+                rows="4" 
+                required 
+                maxlength="600"
+                oninput="updateCharCount(this)"
+                placeholder="Share words of kindness, appreciation, inside jokes, or cheer for your mortal..." 
+                class="w-full bg-white border border-palette-teal/40 focus:border-palette-teal focus:ring-1 focus:ring-palette-teal rounded-2xl p-4 text-sm text-palette-darkteal placeholder-stone-400 outline-none transition resize-none leading-relaxed shadow-sm font-serif"
+              ></textarea>
+            </div>
+
+            <!-- 5. OPTIONAL SECRET CLUE -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5 flex items-center gap-1">
+                <span>Secret Hint / Clue</span>
+                <span class="text-[10px] font-normal text-palette-darkteal/60">(Optional)</span>
+              </label>
+              <input 
+                type="text" 
+                id="secret-hint" 
+                placeholder="e.g. Look at who drinks tea from a blue flask ☕" 
+                class="w-full bg-white border border-palette-teal/40 focus:border-palette-teal rounded-2xl py-2.5 px-4 text-xs text-palette-darkteal placeholder-stone-400 outline-none transition shadow-sm"
+              >
+            </div>
+
+            <!-- 6. OPTIONAL PHOTO OR STICKER -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-2 flex items-center justify-between">
+                <span>Attach Photo or Mission Seal</span>
+                <span class="text-[10px] font-normal text-palette-darkteal/60">Optional</span>
+              </label>
+
+              <!-- Preset sticker badges -->
+              <div class="flex items-center gap-2 mb-2 overflow-x-auto no-scrollbar py-1">
+                <button type="button" onclick="selectPresetSticker('🪽')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🪽 Angel Wings</button>
+                <button type="button" onclick="selectPresetSticker('☕')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">☕ Warm Brew</button>
+                <button type="button" onclick="selectPresetSticker('🌟')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🌟 You Shine</button>
+                <button type="button" onclick="selectPresetSticker('🍪')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🍪 Cookie Treat</button>
+                <button type="button" onclick="selectPresetSticker('🎉')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🎉 Best Mortal</button>
+              </div>
+
+              <!-- Upload button -->
+              <div class="flex items-center gap-2">
+                <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 border border-dashed border-palette-teal/50 hover:border-palette-teal bg-white rounded-2xl py-2.5 px-3 text-xs font-bold text-palette-teal transition">
+                  <i data-lucide="image" class="w-4 h-4 text-palette-coral"></i>
+                  <span id="upload-label-text">Attach Custom Photo</span>
+                  <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                </label>
+                <button type="button" id="clear-photo-btn" onclick="clearPhoto()" class="hidden py-2.5 px-3 text-stone-400 hover:text-palette-coral border border-palette-teal/40 rounded-2xl bg-white text-xs">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Photo preview thumbnail -->
+              <div id="photo-preview-wrap" class="mt-2.5 hidden">
+                <div class="relative rounded-2xl overflow-hidden border border-palette-mint bg-palette-lightvanilla max-h-48 flex items-center justify-center p-2">
+                  <img id="photo-preview-img" src="" alt="Attached" class="max-h-44 object-contain rounded-xl">
+                  <div id="sticker-preview-text" class="hidden text-5xl py-4"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preview Button -->
+            <div class="pt-2">
+              <button 
+                type="submit" 
+                class="w-full py-3.5 px-6 rounded-2xl bg-palette-coral hover:bg-[#e05846] text-white font-bold text-sm tracking-wide shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+              >
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span>Preview Letter First</span>
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: CHECK MY SECRET INBOX (1-NAME LOCKED) ================= -->
+      <section id="view-inbox" class="space-y-4 hidden">
+        
+        <!-- STEP A: Device Lock Setup -->
+        <div id="inbox-claim-card" class="bg-palette-lightvanilla/95 backdrop-blur-md rounded-3xl p-5 border border-palette-mint custom-shadow space-y-4">
+          <div class="text-center space-y-1">
+            <div class="w-12 h-12 bg-palette-cream text-palette-darkteal rounded-2xl flex items-center justify-center mx-auto text-xl shadow-inner mb-2 border border-palette-mint font-bold">
+              💌
+            </div>
+            <h3 class="font-serif text-lg font-bold text-palette-darkteal">Claim Your Secret Mailbox</h3>
+            <p class="text-xs text-palette-darkteal/80 max-w-xs mx-auto">
+              To keep letters private, this device locks to <span class="font-bold text-palette-coral">1 recipient name only</span>.
+            </p>
+          </div>
+
+          <!-- Name Dropdown for Claiming -->
+          <div class="relative">
+            <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5">
+              Select Your Name:
+            </label>
+
+            <div 
+              id="claim-dropdown-trigger" 
+              onclick="toggleClaimDropdown()" 
+              class="w-full bg-white border border-palette-teal/40 hover:border-palette-teal focus:border-palette-teal rounded-2xl py-3 px-4 text-sm text-palette-darkteal flex items-center justify-between cursor-pointer transition select-none shadow-sm"
+            >
+              <div class="flex items-center gap-2.5 overflow-hidden">
+                <span id="claim-selected-icon">🪽</span>
+                <span id="claim-selected-name" class="font-medium text-stone-400">Choose your name...</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-palette-teal shrink-0"></i>
+            </div>
+
+            <!-- Claim dropdown popup -->
+            <div 
+              id="claim-dropdown-menu" 
+              class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-50 bg-white border border-palette-teal/40 rounded-2xl shadow-xl p-2.5 space-y-2"
+            >
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-palette-teal absolute left-3 top-2.5"></i>
+                <input 
+                  type="text" 
+                  id="claim-dropdown-search" 
+                  oninput="filterClaimOptions(this.value)" 
+                  placeholder="Find your name..." 
+                  class="w-full bg-[#fff9ed] border border-palette-teal/30 focus:border-palette-teal rounded-xl py-2 pl-9 pr-3 text-xs text-palette-darkteal outline-none"
+                >
+              </div>
+              <div id="claim-dropdown-list" class="max-h-40 overflow-y-auto space-y-1 no-scrollbar text-xs">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+            <input type="hidden" id="claim-chosen-name">
+          </div>
+
+          <!-- 4-Digit Passcode Verification for Inbox -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5 flex items-center justify-between">
+              <span>Enter Your 4-Digit PIN</span>
+              <span class="text-[10px] text-palette-teal font-semibold">Your Private PIN</span>
+            </label>
+            <input 
+              type="password" 
+              inputmode="numeric" 
+              maxlength="4" 
+              id="claim-passcode" 
+              placeholder="••••" 
+              class="w-full bg-white border border-palette-teal/40 focus:border-palette-teal rounded-2xl py-2.5 px-4 text-sm text-center tracking-widest font-mono text-palette-darkteal outline-none shadow-sm"
+            >
+          </div>
+
+          <button 
+            type="button" 
+            onclick="claimIdentityAndUnlock()" 
+            class="w-full py-3.5 px-4 rounded-2xl bg-palette-teal hover:bg-palette-darkteal text-white font-bold text-xs uppercase tracking-wider shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
+          >
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            <span>Lock Device & View My Letters</span>
+          </button>
+        </div>
+
+        <!-- STEP B: Active Locked Inbox Bar -->
+        <div id="inbox-locked-bar" class="hidden bg-palette-lightvanilla/95 backdrop-blur-md rounded-2xl p-4 border border-palette-mint shadow-sm flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-full bg-palette-cream text-palette-darkteal flex items-center justify-center text-sm font-bold border border-palette-mint">
+              🔒
+            </div>
+            <div>
+              <p class="text-xs font-bold text-palette-darkteal flex items-center gap-1.5">
+                <span id="locked-user-name">User</span>'s Mailbox
+                <span class="bg-palette-mint/40 text-palette-darkteal text-[9px] px-2 py-0.5 rounded-full font-bold">Private Lock</span>
+              </p>
+              <p class="text-[10px] text-palette-darkteal/60">Strictly locked to your device</p>
+            </div>
+          </div>
+          <button 
+            type="button" 
+            onclick="promptSwitchIdentity()" 
+            class="text-[11px] font-bold text-palette-cor
