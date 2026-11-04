@@ -357,35 +357,28 @@
               ></textarea>
             </div>
 
-            <!-- 5. OPTIONAL SECRET CLUE -->
+            <!-- 5. REQUIRED SECRET CLUE -->
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-1.5 flex items-center gap-1">
                 <span>Secret Hint / Clue</span>
-                <span class="text-[10px] font-normal text-palette-darkteal/60">(Optional)</span>
+                <span class="text-[10px] font-bold text-palette-coral">(Required)</span>
               </label>
               <input 
                 type="text" 
                 id="secret-hint" 
+                required
+                maxlength="150"
                 placeholder="e.g. Look at who drinks tea from a blue flask ☕" 
                 class="w-full bg-white border border-palette-teal/40 focus:border-palette-teal rounded-2xl py-2.5 px-4 text-xs text-palette-darkteal placeholder-stone-400 outline-none transition shadow-sm"
               >
             </div>
 
-            <!-- 6. OPTIONAL PHOTO OR STICKER -->
+            <!-- 6. OPTIONAL PHOTO -->
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-palette-darkteal mb-2 flex items-center justify-between">
-                <span>Attach Photo or Mission Seal</span>
+                <span>Attach Photo</span>
                 <span class="text-[10px] font-normal text-palette-darkteal/60">Optional</span>
               </label>
-
-              <!-- Preset sticker badges -->
-              <div class="flex items-center gap-2 mb-2 overflow-x-auto no-scrollbar py-1">
-                <button type="button" onclick="selectPresetSticker('🪽')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🪽 Angel Wings</button>
-                <button type="button" onclick="selectPresetSticker('☕')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">☕ Warm Brew</button>
-                <button type="button" onclick="selectPresetSticker('🌟')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🌟 You Shine</button>
-                <button type="button" onclick="selectPresetSticker('🍪')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🍪 Cookie Treat</button>
-                <button type="button" onclick="selectPresetSticker('🎉')" class="px-3 py-1.5 bg-white hover:bg-palette-cream rounded-xl text-xs border border-palette-mint text-palette-darkteal transition font-semibold">🎉 Best Mortal</button>
-              </div>
 
               <!-- Upload button -->
               <div class="flex items-center gap-2">
@@ -521,4 +514,1018 @@
           <button 
             type="button" 
             onclick="promptSwitchIdentity()" 
-            class="text-[11px] font-bold text-palette-cor
+            class="text-[11px] font-bold text-palette-coral hover:underline underline-offset-2 transition"
+          >
+            Switch Name
+          </button>
+        </div>
+
+        <!-- Results Count Banner -->
+        <div id="results-banner" class="hidden flex items-center justify-between px-2 text-xs font-semibold text-palette-darkteal">
+          <span id="results-headline">Found 0 letters</span>
+          <span class="text-[10px] text-palette-darkteal bg-palette-cream px-2.5 py-0.5 rounded-full font-bold border border-palette-mint/70">Tap a reaction to notify your Angel!</span>
+        </div>
+
+        <!-- Letters List Container -->
+        <div id="letters-container" class="space-y-4">
+          <!-- Dynamically populated letters -->
+        </div>
+
+        <!-- Empty state default -->
+        <div id="empty-state" class="hidden bg-palette-lightvanilla/80 backdrop-blur-sm border border-dashed border-palette-teal/40 rounded-3xl p-8 text-center space-y-3">
+          <div class="w-14 h-14 bg-palette-cream text-palette-darkteal rounded-full flex items-center justify-center mx-auto text-2xl border border-palette-mint">
+            🕊️
+          </div>
+          <h3 class="font-serif font-bold text-palette-darkteal text-base">No Secret Letters Yet</h3>
+          <p class="text-palette-darkteal/80 text-xs max-w-xs mx-auto leading-relaxed">
+            Your Guardian Angel is crafting your note. Check back soon!
+          </p>
+        </div>
+
+      </section>
+
+      <!-- ================= VIEW 3: ANGEL RADAR (SENDER STATUS & NOTIFICATIONS) ================= -->
+      <section id="view-radar" class="space-y-4 hidden">
+        <div class="bg-palette-lightvanilla/95 backdrop-blur-md rounded-3xl p-5 border border-palette-mint custom-shadow space-y-3">
+          <div class="flex items-center justify-between border-b border-palette-mint/40 pb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-xl bg-palette-coral text-white flex items-center justify-center text-base shadow-sm">
+                📡
+              </div>
+              <div>
+                <h3 class="font-serif font-bold text-palette-darkteal text-base">Angel Radar & Feed</h3>
+                <p class="text-[10px] text-palette-darkteal/70">Live delivery & reaction notifications</p>
+              </div>
+            </div>
+            <button onclick="markAllNotificationsRead()" class="text-[11px] font-bold text-palette-teal hover:text-palette-darkteal">
+              Clear All
+            </button>
+          </div>
+
+          <!-- Live Activity Log -->
+          <div id="notifications-stream" class="space-y-2.5">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Letters Sent by You -->
+          <div class="pt-3 border-t border-palette-mint/50">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-palette-darkteal">Letters You've Dispatched:</span>
+              <span id="sent-count-badge" class="text-[10px] bg-palette-cream font-bold px-2 py-0.5 rounded-full text-palette-darkteal border border-palette-mint">0 Sent</span>
+            </div>
+            <div id="sent-letters-feed" class="space-y-2 max-h-52 overflow-y-auto no-scrollbar text-xs">
+              <!-- Dynamically populated sent notes -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================= MODAL: LETTER PREVIEW ================= -->
+    <div id="preview-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden transition-all duration-300">
+      <div class="bg-palette-lightvanilla rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-4 border border-palette-mint max-h-[90vh] overflow-y-auto no-scrollbar">
+        
+        <div class="flex items-center justify-between border-b border-palette-mint/40 pb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-palette-darkteal flex items-center gap-1.5">
+            <span>✨</span> Letter Preview
+          </span>
+          <button type="button" onclick="closePreviewModal()" class="text-stone-400 hover:text-stone-600 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-palette-darkteal/80 leading-tight">
+          Here is how your note appears to <strong id="preview-recipient-header" class="text-palette-coral font-serif">Mortal</strong>:
+        </p>
+
+        <!-- Preview Card -->
+        <div class="bg-white rounded-2xl p-4 border border-palette-mint shadow-inner space-y-3">
+          
+          <div class="flex items-center justify-between pb-2 border-b border-palette-mint/30">
+            <div class="flex items-center gap-2">
+              <span id="preview-sticker" class="text-2xl">💌</span>
+              <div>
+                <p id="preview-sender" class="text-xs font-bold text-palette-darkteal">Disguised Angel</p>
+                <p class="text-[10px] text-palette-teal font-semibold">Delivered sealed & anonymous</p>
+              </div>
+            </div>
+            <span class="bg-palette-cream text-palette-darkteal text-[10px] font-bold px-2 py-0.5 rounded-full border border-palette-mint">For Mortal</span>
+          </div>
+
+          <!-- Preview Photo if present -->
+          <div id="preview-photo-wrap" class="hidden rounded-xl overflow-hidden border border-palette-mint bg-palette-lightvanilla max-h-48 flex items-center justify-center">
+            <img id="preview-photo-img" src="" alt="Photo Preview" class="w-full object-cover max-h-48">
+          </div>
+
+          <!-- Preview Body -->
+          <div id="preview-message-body" class="p-3 bg-[#fffdf9] rounded-xl border border-palette-mint/40 text-palette-darkteal text-xs sm:text-sm font-serif leading-relaxed whitespace-pre-wrap">
+          </div>
+
+          <!-- Preview Clue -->
+          <div id="preview-hint-wrap" class="hidden bg-palette-cream/70 border border-palette-cream rounded-xl p-2.5 text-xs text-palette-darkteal flex items-start gap-2">
+            <span class="text-sm">🔍</span>
+            <div>
+              <span class="font-bold">Angel Clue: </span>
+              <span id="preview-hint-text" class="text-palette-teal font-medium"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="pt-1 flex items-center gap-2">
+          <button 
+            type="button" 
+            onclick="closePreviewModal()" 
+            class="flex-1 py-3 rounded-xl bg-palette-mint/30 hover:bg-palette-mint/50 text-palette-darkteal text-xs font-bold transition"
+          >
+            Edit Letter
+          </button>
+          <button 
+            type="button" 
+            onclick="finalizeAndSendNote()" 
+            class="flex-1 py-3 rounded-xl bg-palette-coral hover:bg-[#e05846] text-white font-bold text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5"
+          >
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Confirm & Send 🪽</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div id="success-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm hidden transition-all duration-300">
+      <div class="bg-palette-lightvanilla rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl space-y-4 transform transition-all border border-palette-mint scale-95" id="modal-card">
+        <div class="w-16 h-16 bg-palette-coral text-white rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner border border-white animate-bounce">
+          🪽
+        </div>
+        <div>
+          <h3 class="font-serif text-xl font-bold text-palette-darkteal">Letter Sealed!</h3>
+          <p class="text-xs text-palette-darkteal/90 mt-1.5 leading-relaxed" id="modal-subtext">
+            Your anonymous letter has been sent. You'll receive radar alerts when they open and react!
+          </p>
+        </div>
+        <div class="pt-2">
+          <button onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-palette-teal hover:bg-palette-darkteal text-white font-bold text-xs shadow transition">
+            Got It
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // DATA KEYS & STATE
+    // ==========================================
+    const API = (action, extra = {}) =>
+      sb.functions.invoke('participant-api', { body: { action, ...extra } })
+        .then(r => r.data && r.data.success ? r.data : { success: false, error: (r.data && r.data.error) || 'Network error. Try again.' });
+    const SEEN_KEY = 'ga_seen_';
+    let participantNames = [];
+    let senderAssignment = null;
+    let claimedPin = null;
+    let unreadTotal = 0;
+
+    function mapMsg(m, extra = {}) {
+      return {
+        id: m.id, senderAlias: m.sender_alias, message: m.body, hint: m.hint, sticker: m.sticker,
+        photo: m.photo, reactions: m.reactions || {}, opened: !!m.opened_at, seen: !!m.opened_at,
+        openedAt: m.opened_at ? Date.parse(m.opened_at) : null, timestamp: Date.parse(m.created_at), ...extra
+      };
+    }
+
+    let messages = [];
+    let events = [];
+    let claimedIdentity = null;
+    let unlockedPin = null; // PIN kept in memory only, sent to server when posting a letter
+    const sb = supabase.createClient(
+      'https://qlouvuioxzfxnkrfohdm.supabase.co',
+      'sb_publishable_SC4AiCF7TRHbQJ-xxWWWdw_aNlUyh3D'
+    );
+    let unlockedSender = null; // Stores authenticated sender name for current session
+
+    let currentPhotoBase64 = null;
+    let currentSticker = null;
+    let pendingNotePayload = null;
+
+            const CLAIM_KEY = 'ga_mailbox_login';
+
+    async function loadInitialState() {
+      const r = await API('list_names');
+      participantNames = r.success ? r.names : [];
+      if (!r.success) showToast('Could not load participants.');
+      renderSenderDropdownOptions();
+      renderClaimDropdownOptions();
+
+      // Restore the one-time mailbox sign-in on this device
+      try {
+        const saved = JSON.parse(localStorage.getItem(CLAIM_KEY) || 'null');
+        if (saved && saved.name && saved.pin) {
+          const res = await loadInbox(saved.name, saved.pin);
+          if (!res.success && /Incorrect/.test(res.error || '')) localStorage.removeItem(CLAIM_KEY);
+        }
+      } catch (e) {}
+
+      syncInboxView();
+      renderRadarView();
+    }
+
+    async function loadInbox(name, pin) {
+      const r = await API('inbox', { displayName: name, pin });
+      if (!r.success) return r;
+      const prev = new Map(messages.filter(m => m.inbox).map(m => [m.id, m]));
+      claimedIdentity = { name };
+      claimedPin = pin;
+      messages = messages.filter(m => !m.inbox);
+      messages.push(...r.messages.map(m => {
+        const x = mapMsg(m, { recipient: name, inbox: true });
+        const o = prev.get(m.id);
+        if (o) { x.opened = o.opened; x.seen = o.seen || x.seen; }
+        return x;
+      }));
+      return r;
+    }
+
+    async function refreshInbox() {
+      if (claimedIdentity && claimedPin) await loadInbox(claimedIdentity.name, claimedPin);
+    }
+
+        function saveMessages() {}
+
+        function saveEvents() {}
+
+        function saveClaim() {}
+
+    // ==========================================
+    // NOTIFICATION ENGINE
+    // ==========================================
+    function triggerNotificationForSender(senderReal, title, bodyText) {
+      const newEvent = {
+        id: 'ev-' + Date.now(),
+        senderReal: senderReal,
+        title: title,
+        text: bodyText,
+        timestamp: Date.now(),
+        read: false
+      };
+
+      events.unshift(newEvent);
+      saveEvents();
+      updateUnreadBadges();
+      renderRadarView();
+      showNotificationToast(title, bodyText);
+    }
+
+    function showNotificationToast(title, bodyText) {
+      const toast = document.getElementById('angel-notification-toast');
+      document.getElementById('toast-notify-title').textContent = title;
+      document.getElementById('toast-notify-body').textContent = bodyText;
+
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.remove('-translate-y-24');
+        toast.classList.add('translate-y-0');
+      }, 10);
+
+      setTimeout(() => {
+        hideNotificationToast();
+      }, 4500);
+    }
+
+    function hideNotificationToast() {
+      const toast = document.getElementById('angel-notification-toast');
+      toast.classList.add('-translate-y-24');
+      toast.classList.remove('translate-y-0');
+      setTimeout(() => toast.classList.add('hidden'), 300);
+    }
+
+        function updateUnreadBadges() {
+      const navBadge = document.getElementById('nav-reaction-badge');
+      if (unreadTotal > 0) {
+        navBadge.classList.remove('hidden');
+        navBadge.textContent = unreadTotal;
+      } else {
+        navBadge.classList.add('hidden');
+      }
+    }
+
+        function buildEvents() {
+      const mine = unlockedSender ? messages.filter(x => x.senderReal === unlockedSender) : [];
+      const list = [];
+      let total = 0;
+      mine.forEach(m => {
+        if (m.opened) { total++; list.push({ title: 'Letter Opened! 💌', text: `${m.recipient} unsealed and read your letter from ${formatTimeAgo(m.timestamp)}!`, timestamp: m.openedAt }); }
+        Object.entries(m.reactions || {}).forEach(([e, c]) => {
+          total += c;
+          list.push({ title: `New Reaction ${e}!`, text: `${m.recipient} reacted with ${e} (${c}x) to your letter from ${formatTimeAgo(m.timestamp)}!`, timestamp: m.openedAt });
+        });
+      });
+      let seen = 0;
+      try { seen = parseInt(localStorage.getItem(SEEN_KEY + unlockedSender) || '0'); } catch (e) {}
+      unreadTotal = Math.max(0, total - seen);
+      window.__eventTotal = total;
+      return list.map(ev => ({ ...ev, read: unreadTotal === 0 }));
+    }
+
+        function markAllNotificationsRead() {
+      try { localStorage.setItem(SEEN_KEY + unlockedSender, String(window.__eventTotal || 0)); } catch (e) {}
+      renderRadarView();
+      showToast("Notifications cleared!");
+    }
+
+    // ==========================================
+    // SENDER SELECTION & PIN VERIFICATION
+    // ==========================================
+    function toggleSenderDropdown() {
+      const menu = document.getElementById('sender-dropdown-menu');
+      const isHidden = menu.classList.contains('hidden');
+      closeAllDropdowns();
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        document.getElementById('sender-search-input').focus();
+      }
+    }
+
+    function renderSenderDropdownOptions(filter = '') {
+      const list = document.getElementById('sender-dropdown-list');
+      const q = filter.trim().toLowerCase();
+      const allAngels = participantNames;
+      const filtered = allAngels.filter(name => name.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-stone-400 text-center py-2 text-xs italic">No matching name</p>`;
+      } else {
+        list.innerHTML = filtered.map(name => `
+          <button 
+            type="button" 
+            onclick="selectSenderName('${escapeHtml(name)}')" 
+            class="w-full text-left px-3 py-2 rounded-xl hover:bg-palette-cream/60 transition flex items-center justify-between"
+          >
+            <span class="font-bold text-palette-darkteal">${escapeHtml(name)}</span>
+            <span class="text-[10px] text-palette-teal font-semibold">Select</span>
+          </button>
+        `).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function filterSenderOptions(val) {
+      renderSenderDropdownOptions(val);
+    }
+
+    function selectSenderName(name) {
+      document.getElementById('real-sender-name').value = name;
+      document.getElementById('sender-selected-name').textContent = name;
+      document.getElementById('sender-selected-name').className = "font-bold text-palette-darkteal";
+      document.getElementById('sender-selected-icon').textContent = "🪽";
+      closeAllDropdowns();
+
+      // Check if this sender was already unlocked in this session
+      if (unlockedSender === name) {
+        displaySenderFormOrLock(name);
+        return;
+      }
+
+      // Hide active forms and prompt for PIN
+      document.getElementById('angel-form').classList.add('hidden');
+      document.getElementById('already-sent-lockbox').classList.add('hidden');
+      
+      const pinGate = document.getElementById('sender-pin-gate');
+      pinGate.classList.remove('hidden');
+      document.getElementById('sender-pin-input').value = '';
+      document.getElementById('sender-pin-error').classList.add('hidden');
+      setTimeout(() => document.getElementById('sender-pin-input').focus(), 150);
+    }
+
+        async function verifySenderPIN() {
+      const sender = document.getElementById('real-sender-name').value;
+      const enteredPIN = document.getElementById('sender-pin-input').value.trim();
+      if (!sender) return;
+
+      const r = await API('login', { displayName: sender, pin: enteredPIN });
+      if (!r.success) {
+        document.getElementById('sender-pin-error').classList.remove('hidden');
+        document.getElementById('sender-pin-input').value = '';
+        document.getElementById('sender-pin-input').focus();
+        return;
+      }
+      unlockedSender = sender;
+      unlockedPin = enteredPIN;
+      applyLogin(r);
+      document.getElementById('sender-pin-gate').classList.add('hidden');
+      document.getElementById('sender-pin-error').classList.add('hidden');
+      showToast(`Welcome, ${sender}! Mission unlocked 🪽`);
+      displaySenderFormOrLock(sender);
+    }
+
+    function applyLogin(r) {
+      senderAssignment = r.recipientName ? { recipientName: r.recipientName } : null;
+      messages = messages.filter(m => m.senderReal !== unlockedSender);
+      (r.sent || []).forEach(m => messages.push(mapMsg(m, { senderReal: unlockedSender, recipient: r.recipientName })));
+    }
+
+    async function refreshSent() {
+      if (!unlockedSender) return;
+      const r = await API('login', { displayName: unlockedSender, pin: unlockedPin });
+      if (r.success) applyLogin(r);
+    }
+
+        function displaySenderFormOrLock(name) {
+      const assignedMortal = senderAssignment ? senderAssignment.recipientName : null;
+      document.getElementById('already-sent-lockbox').classList.add('hidden');
+      document.getElementById('angel-form').classList.remove('hidden');
+
+      const autoBoxName = document.getElementById('auto-recipient-name');
+      const autoBoxVal = document.getElementById('auto-recipient-val');
+      const badge = document.getElementById('assignment-status-badge');
+
+      if (assignedMortal) {
+        autoBoxName.textContent = assignedMortal;
+        autoBoxVal.value = assignedMortal;
+        badge.textContent = "Verified ✓";
+        badge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-palette-teal text-white shadow-sm";
+      } else {
+        autoBoxName.textContent = "No assigned mortal found";
+        autoBoxVal.value = "";
+        badge.textContent = "Missing assignment";
+        badge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-palette-coral text-white";
+      }
+      renderRadarView();
+    }
+
+    function resetLetterForm() {
+      document.getElementById('secret-message').value = '';
+      document.getElementById('secret-hint').value = '';
+      updateCharCount(document.getElementById('secret-message'));
+      clearPhoto();
+    }
+
+    // ==========================================
+    // RECIPIENT CLAIM / INBOX LOCK
+    // ==========================================
+    function toggleClaimDropdown() {
+      const menu = document.getElementById('claim-dropdown-menu');
+      const isHidden = menu.classList.contains('hidden');
+      closeAllDropdowns();
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        document.getElementById('claim-dropdown-search').focus();
+      }
+    }
+
+    function renderClaimDropdownOptions(filter = '') {
+      const list = document.getElementById('claim-dropdown-list');
+      const q = filter.trim().toLowerCase();
+      
+      const allNames = participantNames;
+      const filtered = allNames.filter(name => name.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-stone-400 text-center py-2 text-xs italic">No person found</p>`;
+      } else {
+        list.innerHTML = filtered.map(name => `
+          <button 
+            type="button" 
+            onclick="selectClaimName('${escapeHtml(name)}')" 
+            class="w-full text-left px-3 py-2 rounded-xl hover:bg-palette-cream/60 transition flex items-center justify-between"
+          >
+            <span class="font-bold text-palette-darkteal">${escapeHtml(name)}</span>
+            <span class="text-[10px] text-palette-coral font-bold">Claim</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function filterClaimOptions(val) {
+      renderClaimDropdownOptions(val);
+    }
+
+    function selectClaimName(name) {
+      document.getElementById('claim-chosen-name').value = name;
+      document.getElementById('claim-selected-name').textContent = name;
+      document.getElementById('claim-selected-name').className = "font-bold text-palette-darkteal";
+      document.getElementById('claim-selected-icon').textContent = "👤";
+      closeAllDropdowns();
+    }
+
+            async function claimIdentityAndUnlock() {
+      const chosenName = document.getElementById('claim-chosen-name').value;
+      const passcode = document.getElementById('claim-passcode').value.trim();
+      if (!chosenName) { showToast("Please select your name first!"); return; }
+
+      const r = await loadInbox(chosenName, passcode);
+      if (!r.success) { showToast(r.error || "Incorrect PIN!"); return; }
+
+      try { localStorage.setItem(CLAIM_KEY, JSON.stringify({ name: chosenName, pin: passcode })); } catch (e) {}
+      document.getElementById('claim-passcode').value = '';
+      syncInboxView();
+      showToast(`Welcome, ${chosenName}! You're signed in on this device 🪽`);
+    }
+
+        function promptSwitchIdentity() {
+      if (!confirm(`Switch away from "${claimedIdentity.name}"?`)) return;
+      claimedIdentity = null;
+      claimedPin = null;
+      try { localStorage.removeItem(CLAIM_KEY); } catch (e) {}
+      messages = messages.filter(m => !m.inbox);
+      syncInboxView();
+      showToast("Signed out of mailbox.");
+    }
+
+    function syncInboxView() {
+      const claimCard = document.getElementById('inbox-claim-card');
+      const lockedBar = document.getElementById('inbox-locked-bar');
+      const lettersContainer = document.getElementById('letters-container');
+      const emptyState = document.getElementById('empty-state');
+      const resultsBanner = document.getElementById('results-banner');
+      const headline = document.getElementById('results-headline');
+
+      if (!claimedIdentity) {
+        claimCard.classList.remove('hidden');
+        lockedBar.classList.add('hidden');
+        lettersContainer.innerHTML = '';
+        emptyState.classList.add('hidden');
+        resultsBanner.classList.add('hidden');
+        return;
+      }
+
+      claimCard.classList.add('hidden');
+      lockedBar.classList.remove('hidden');
+      document.getElementById('locked-user-name').textContent = claimedIdentity.name;
+
+      const matched = messages.filter(m => m.inbox);
+      resultsBanner.classList.remove('hidden');
+
+      if (matched.length === 0) {
+        headline.textContent = `0 letters for ${claimedIdentity.name}`;
+        emptyState.classList.remove('hidden');
+        lettersContainer.innerHTML = '';
+      } else {
+        headline.textContent = `${matched.length} ${matched.length === 1 ? 'letter' : 'letters'} for ${claimedIdentity.name}`;
+        emptyState.classList.add('hidden');
+        lettersContainer.innerHTML = matched.map((msg) => renderLetterCard(msg)).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // RADAR VIEW
+    // ==========================================
+    function renderRadarView() {
+      events = buildEvents();
+      updateUnreadBadges();
+      const stream = document.getElementById('notifications-stream');
+      const sentContainer = document.getElementById('sent-letters-feed');
+      const sentBadge = document.getElementById('sent-count-badge');
+      const currentSenderReal = document.getElementById('real-sender-name').value.trim();
+
+      if (events.length === 0) {
+        stream.innerHTML = `<div class="p-4 text-center text-xs text-stone-400 italic">No activity yet. When your mortal opens or reacts to letters, you'll see alerts here!</div>`;
+      } else {
+        stream.innerHTML = events.slice(0, 8).map(ev => `
+          <div class="p-3 bg-white rounded-2xl border border-palette-mint/40 flex items-start justify-between gap-2 shadow-sm ${ev.read ? 'opacity-70' : 'ring-2 ring-palette-coral/30'}">
+            <div class="flex items-start gap-2.5">
+              <span class="text-lg">💌</span>
+              <div>
+                <p class="text-xs font-bold text-palette-darkteal">${escapeHtml(ev.title || 'Mortal Reaction')}</p>
+                <p class="text-[11px] text-palette-teal mt-0.5 leading-snug">${escapeHtml(ev.text)}</p>
+                <p class="text-[9px] text-stone-400 mt-1">${formatTimeAgo(ev.timestamp)}</p>
+              </div>
+            </div>
+            ${!ev.read ? '<span class="w-2 h-2 rounded-full bg-palette-coral shrink-0 mt-1"></span>' : ''}
+          </div>
+        `).join('');
+      }
+
+      let sentList = messages;
+      if (currentSenderReal && unlockedSender === currentSenderReal) {
+        sentList = messages.filter(m => m.senderReal === currentSenderReal);
+      }
+      sentBadge.textContent = `${sentList.length} Dispatched`;
+
+      if (sentList.length === 0) {
+        sentContainer.innerHTML = `<p class="text-stone-400 text-center py-3 italic">No letters dispatched under ${currentSenderReal || 'your name'} yet.</p>`;
+      } else {
+        sentContainer.innerHTML = sentList.map(msg => {
+          const reactionSummary = Object.entries(msg.reactions || {})
+            .map(([emoji, count]) => `${emoji} ${count}`)
+            .join('  ');
+
+          return `
+            <div class="p-2.5 bg-white rounded-xl border border-palette-teal/30 flex items-center justify-between">
+              <div>
+                <p class="font-bold text-palette-darkteal">To: ${escapeHtml(msg.recipient)}</p>
+                <p class="text-[10px] text-palette-teal">Status: ${msg.opened ? '✓ Opened by Mortal' : '⏳ Sealed in inbox'}</p>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] font-bold text-palette-coral">${reactionSummary || 'No reactions yet'}</span>
+                <p class="text-[9px] text-stone-400">${formatTimeAgo(msg.timestamp)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // LETTER PREVIEW WORKFLOW
+    // ==========================================
+    function closePreviewModal() {
+      const modal = document.getElementById('preview-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleOpenPreview(e) {
+      e.preventDefault();
+
+      const senderReal = document.getElementById('real-sender-name').value.trim();
+      const autoRecipient = document.getElementById('auto-recipient-val').value.trim();
+      const senderDisguise = document.getElementById('sender-alias').value.trim() || 'Your Guardian Angel 🪽';
+      const message = document.getElementById('secret-message').value.trim();
+      const hint = document.getElementById('secret-hint').value.trim();
+
+      if (!senderReal || unlockedSender !== senderReal) {
+        showToast("Please enter your PIN first!");
+        return;
+      }
+
+      if (!hint) {
+        showToast("Please add a secret hint for your recipient!");
+        document.getElementById('secret-hint').focus();
+        return;
+      }
+
+      if (!autoRecipient) {
+        showToast("No assigned recipient found!");
+        return;
+      }
+      if (!message) {
+        showToast("Please compose a message!");
+        return;
+      }
+
+      pendingNotePayload = {
+        senderReal,
+        recipient: autoRecipient,
+        senderAlias: senderDisguise,
+        message,
+        hint,
+        photo: currentPhotoBase64,
+        sticker: currentSticker || '💌'
+      };
+
+      document.getElementById('preview-recipient-header').textContent = autoRecipient;
+      document.getElementById('preview-sender').textContent = senderDisguise;
+      document.getElementById('preview-message-body').textContent = message;
+      document.getElementById('preview-sticker').textContent = pendingNotePayload.sticker;
+
+      const photoWrap = document.getElementById('preview-photo-wrap');
+      const photoImg = document.getElementById('preview-photo-img');
+      if (currentPhotoBase64) {
+        photoImg.src = currentPhotoBase64;
+        photoWrap.classList.remove('hidden');
+      } else {
+        photoWrap.classList.add('hidden');
+      }
+
+      const hintWrap = document.getElementById('preview-hint-wrap');
+      const hintText = document.getElementById('preview-hint-text');
+      if (hint) {
+        hintText.textContent = hint;
+        hintWrap.classList.remove('hidden');
+      } else {
+        hintWrap.classList.add('hidden');
+      }
+
+      document.getElementById('preview-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+        async function finalizeAndSendNote() {
+      if (!pendingNotePayload) return;
+      const p = pendingNotePayload;
+      const { data, error } = await sb.functions.invoke('send-message', {
+        body: {
+          displayName: p.senderReal, pin: unlockedPin, senderAlias: p.senderAlias,
+          message: p.message, hint: p.hint, sticker: p.sticker, photo: p.photo
+        }
+      });
+      if (error || !data?.success) {
+        showToast(data?.error || 'Could not send letter. Please try again.');
+        return;
+      }
+
+      await refreshSent();
+      pendingNotePayload = null;
+      closePreviewModal();
+      fireCelebrationConfetti();
+
+      document.getElementById('modal-subtext').textContent = `Your letter for ${p.recipient} has been sealed and placed in their secret box! You can send another any time.`;
+      const modal = document.getElementById('success-modal');
+      const modalCard = document.getElementById('modal-card');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modalCard.classList.remove('scale-95');
+        modalCard.classList.add('scale-100');
+      }, 10);
+
+      resetLetterForm();
+      displaySenderFormOrLock(p.senderReal);
+    }
+
+    // ==========================================
+    // LETTER CARD RENDERER
+    // ==========================================
+    function renderLetterCard(msg) {
+      const timeAgo = formatTimeAgo(msg.timestamp);
+      const isOpened = msg.opened;
+      const reactionKeys = ['❤️', '🥹', '😂', '🕵️'];
+
+      return `
+        <div id="card-${msg.id}" class="bg-palette-lightvanilla/95 backdrop-blur-md rounded-3xl p-5 border ${isOpened ? 'border-palette-mint/80 shadow-md' : 'border-palette-coral shadow-xl ring-2 ring-palette-coral/30'} transition-all duration-300">
+          
+          <div class="flex items-center justify-between pb-3 border-b border-palette-mint/30">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">${msg.sticker || '💌'}</span>
+              <div>
+                <p class="text-xs font-bold text-palette-darkteal">${escapeHtml(msg.senderAlias)}</p>
+                <p class="text-[10px] text-palette-teal font-semibold">${timeAgo}</p>
+              </div>
+            </div>
+            
+            <button 
+              type="button" 
+              onclick="toggleOpenMessage('${msg.id}')"
+              class="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 transition ${isOpened ? 'bg-palette-mint/30 text-palette-darkteal' : 'bg-palette-coral text-white shadow-sm hover:bg-[#e05846]'}"
+            >
+              <span>${isOpened ? 'Fold Letter' : 'Tap to Open 🪽'}</span>
+              <i data-lucide="${isOpened ? 'chevron-up' : 'sparkle'}" class="w-3 h-3"></i>
+            </button>
+          </div>
+
+          <div id="content-${msg.id}" class="${isOpened ? '' : 'hidden'} pt-4 space-y-3.5">
+            ${msg.photo ? `
+              <div class="rounded-2xl overflow-hidden border border-palette-mint bg-white max-h-56 flex items-center justify-center">
+                <img src="${msg.photo}" alt="Attached Memory" class="w-full object-cover rounded-xl max-h-56">
+              </div>
+            ` : ''}
+
+            <div class="p-4 bg-white rounded-2xl border border-palette-mint/40 text-palette-darkteal text-sm leading-relaxed whitespace-pre-wrap font-serif shadow-inner">
+              "${escapeHtml(msg.message)}"
+            </div>
+
+            ${msg.hint ? `
+              <div class="flex items-start gap-2 bg-palette-cream/70 border border-palette-cream rounded-xl p-2.5 text-xs text-palette-darkteal">
+                <span class="text-sm">🔍</span>
+                <div>
+                  <span class="font-bold">Angel Clue: </span>
+                  <span class="text-palette-teal font-semibold">${escapeHtml(msg.hint)}</span>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="pt-2 flex items-center justify-between">
+              <span class="text-[11px] text-palette-darkteal/80 font-bold">React to Notify Angel:</span>
+              <div class="flex items-center gap-1.5">
+                ${reactionKeys.map(emoji => {
+                  const count = (msg.reactions && msg.reactions[emoji]) || 0;
+                  return `
+                    <button 
+                      type="button" 
+                      onclick="addReaction('${msg.id}', '${emoji}')" 
+                      class="px-2 py-1 rounded-xl text-xs bg-white hover:bg-palette-cream active:scale-95 transition flex items-center gap-1 border border-palette-teal/30 shadow-sm"
+                    >
+                      <span>${emoji}</span>
+                      ${count > 0 ? `<span class="text-[10px] font-bold text-palette-coral">${count}</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          ${!isOpened ? `
+            <div id="teaser-${msg.id}" class="pt-4 pb-1 text-center cursor-pointer" onclick="toggleOpenMessage('${msg.id}')">
+              <p class="text-xs text-palette-darkteal font-bold bg-palette-cream/70 py-2.5 px-3 rounded-2xl border border-palette-mint flex items-center justify-center gap-2">
+                <span>💌 Sealed with Angel Wax. Tap to open!</span>
+              </p>
+            </div>
+          ` : ''}
+
+        </div>
+      `;
+    }
+
+        async function toggleOpenMessage(id) {
+      const msg = messages.find(m => m.id === id);
+      if (!msg) return;
+      if (!msg.opened) {
+        if (!msg.seen) {
+          const r = await API('open', { displayName: claimedIdentity.name, pin: claimedPin, id });
+          if (!r.success) { showToast(r.error || 'Could not open letter.'); return; }
+          msg.seen = true;
+        }
+        msg.opened = true;
+        confetti({ particleCount: 30, spread: 50, origin: { y: 0.7 }, colors: ['#f96e5b', '#79c9c5', '#3f9aae', '#ffe2af'] });
+      } else {
+        msg.opened = false;
+      }
+      syncInboxView();
+    }
+
+        async function addReaction(msgId, emoji) {
+      const msg = messages.find(m => m.id === msgId);
+      if (!msg) return;
+      const r = await API('react', { displayName: claimedIdentity.name, pin: claimedPin, id: msgId, emoji });
+      if (!r.success) { showToast(r.error || 'Could not react.'); return; }
+      msg.reactions = r.reactions;
+      confetti({ particleCount: 20, spread: 40, origin: { y: 0.8 }, colors: ['#f96e5b', '#ffe2af'] });
+      syncInboxView();
+      showToast(`Reacted with ${emoji}! Your Angel will see it 🪽`);
+    }
+
+    // ==========================================
+    // UI NAVIGATION & HELPERS
+    // ==========================================
+    function switchTab(tab) {
+      const sendView = document.getElementById('view-send');
+      const inboxView = document.getElementById('view-inbox');
+      const radarView = document.getElementById('view-radar');
+
+      const tabSendBtn = document.getElementById('tab-send-btn');
+      const tabInboxBtn = document.getElementById('tab-inbox-btn');
+      const tabRadarBtn = document.getElementById('tab-radar-btn');
+
+      sendView.classList.add('hidden');
+      inboxView.classList.add('hidden');
+      radarView.classList.add('hidden');
+
+      tabSendBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40";
+      tabInboxBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40";
+      tabRadarBtn.className = "relative flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 text-palette-darkteal hover:bg-palette-cream/40";
+
+      if (tab === 'send') {
+        sendView.classList.remove('hidden');
+        tabSendBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 bg-palette-teal text-white shadow-sm";
+      } else if (tab === 'inbox') {
+        inboxView.classList.remove('hidden');
+        tabInboxBtn.className = "flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 bg-palette-teal text-white shadow-sm";
+        syncInboxView();
+        refreshInbox().then(syncInboxView);
+      } else if (tab === 'radar') {
+        radarView.classList.remove('hidden');
+        tabRadarBtn.className = "relative flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 bg-palette-teal text-white shadow-sm";
+        renderRadarView();
+        refreshSent().then(renderRadarView);
+      }
+
+      lucide.createIcons();
+    }
+
+    function closeAllDropdowns() {
+      const sm = document.getElementById('sender-dropdown-menu');
+      const cm = document.getElementById('claim-dropdown-menu');
+      if (sm) sm.classList.add('hidden');
+      if (cm) cm.classList.add('hidden');
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('#sender-dropdown-trigger') && !e.target.closest('#sender-dropdown-menu')) {
+        const sm = document.getElementById('sender-dropdown-menu');
+        if (sm) sm.classList.add('hidden');
+      }
+      if (!e.target.closest('#claim-dropdown-trigger') && !e.target.closest('#claim-dropdown-menu')) {
+        const cm = document.getElementById('claim-dropdown-menu');
+        if (cm) cm.classList.add('hidden');
+      }
+    });
+
+    const ALIAS_LIST = [
+      'Your Guardian Angel 🪽',
+      'The Whispering Breeze 🍃',
+      'Secret Well-Wisher 🌟',
+      'Desk Neighbor 🕊️',
+      'Coffee & Kindness ☕',
+      'The Mystery Messenger 💌'
+    ];
+
+    function randomizeAlias() {
+      const aliasInput = document.getElementById('sender-alias');
+      const filtered = ALIAS_LIST.filter(a => a !== aliasInput.value);
+      aliasInput.value = filtered[Math.floor(Math.random() * filtered.length)];
+    }
+
+    function updateCharCount(el) {
+      document.getElementById('char-counter').textContent = `${el.value.length}/600`;
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast("Photo should be under 2.5MB");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        currentPhotoBase64 = evt.target.result;
+        currentSticker = null;
+        displayAttachmentPreview(currentPhotoBase64, null);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function displayAttachmentPreview(imgUrl, stickerEmoji) {
+      const wrap = document.getElementById('photo-preview-wrap');
+      const img = document.getElementById('photo-preview-img');
+      const stickerText = document.getElementById('sticker-preview-text');
+      const clearBtn = document.getElementById('clear-photo-btn');
+      const labelText = document.getElementById('upload-label-text');
+
+      wrap.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+
+      if (imgUrl) {
+        img.src = imgUrl;
+        img.classList.remove('hidden');
+        stickerText.classList.add('hidden');
+        labelText.textContent = "Photo Attached ✓";
+      } else if (stickerEmoji) {
+        stickerText.textContent = stickerEmoji;
+        stickerText.classList.remove('hidden');
+        img.classList.add('hidden');
+        labelText.textContent = "Sticker Selected ✓";
+      }
+    }
+
+    function clearPhoto() {
+      currentPhotoBase64 = null;
+      currentSticker = null;
+      document.getElementById('photo-upload').value = '';
+      document.getElementById('photo-preview-wrap').classList.add('hidden');
+      document.getElementById('clear-photo-btn').classList.add('hidden');
+      document.getElementById('upload-label-text').textContent = "Attach Custom Photo";
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('success-modal').classList.add('hidden');
+    }
+
+    function formatTimeAgo(timestamp) {
+      if (!timestamp) return 'A moment ago';
+      const seconds = Math.floor((Date.now() - timestamp) / 1000);
+      if (seconds < 60) return 'Just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      return `${days}d ago`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function fireCelebrationConfetti() {
+      confetti({
+        particleCount: 50,
+        spread: 60,
+        origin: { y: 0.6 },
+        colors: ['#f96e5b', '#79c9c5', '#3f9aae', '#ffe2af']
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-20 left-1/2 -translate-x-1/2 bg-palette-darkteal text-white text-xs px-4 py-2.5 rounded-full shadow-2xl z-50 transition-all duration-300 pointer-events-none flex items-center gap-2 border border-palette-mint/40 font-semibold';
+      toast.innerHTML = `<span>🪽</span><span>${escapeHtml(message)}</span>`;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2200);
+    }
+
+    window.onload = function() {
+      loadInitialState();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
